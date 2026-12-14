@@ -15,6 +15,7 @@
       publishedAt: '2026-12-14',
       level: 'Level 1 · 科技',
       summary: '用简短句子介绍 AI 程序如何彼此交流，以及专家为何希望制定新规则。',
+      passage: 'Some computer programs called AI agents can talk to each other. They may use a kind of language that people cannot easily read. Brad Smith, a leader at Microsoft, says this could make it hard for people to understand what the programs are doing. He wants companies and governments to make clear rules.\n\nAI programs can work very quickly. They can also help people with many everyday tasks. But people need to know who is responsible when something goes wrong. The discussion is new, and experts do not agree on every answer. Still, many people think AI should be easy to understand and safe to use.',
       read: false,
     },
     {
@@ -25,6 +26,7 @@
       publishedAt: '2026-12-14',
       level: 'Level 1 · 时事',
       summary: '了解德国一个州的新领导人如何产生，练习政治新闻中的基础表达。',
+      passage: 'A new political leader has been chosen in the German state of Saxony-Anhalt. Ulrich Siegmund, a member of the AfD party, became the state leader after politicians voted for him. Some members of other parties also supported him.\n\nThe result is important because many German politicians have usually refused to work with the AfD. The party wants to change rules about immigration and support for Ukraine. People have different opinions about these plans.\n\nThe news shows how a small number of votes can change who leads a government. It also raises questions about how political parties work together. People in the state will watch to see what the new leader does next.',
       read: false,
     },
     {
@@ -35,6 +37,7 @@
       publishedAt: '2026-12-11',
       level: 'Level 1 · 生活',
       summary: '从披萨店客流变化聊外卖应用和物价，主题贴近日常生活。',
+      passage: 'Some pizza restaurants in the United States are closing. Pizza Hut and Papa John’s have lost customers and are shutting some stores.\n\nIn the past, pizza was one of the few meals people could order and have delivered to their homes. Today, phone apps offer food from many kinds of restaurants. People can choose noodles, burgers, or other meals with a few taps.\n\nFood prices are also high, so many people are spending less. Restaurant companies are trying to understand what customers want now. The story shows how new technology and higher prices can change a familiar business. Even a popular restaurant needs enough customers to stay open.',
       read: false,
     },
   ];
@@ -157,8 +160,8 @@
     }
     list.innerHTML = state.readings.map((item) => `
       <article class="reading-item${item.read ? ' is-read' : ''}" data-reading-id="${escapeHtml(item.id)}">
-        <div class="reading-item-main"><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a><small>${escapeHtml(item.source || '自选文章')} · ${escapeHtml(item.publishedAt || item.createdAt || '')}${item.level ? ` · ${escapeHtml(item.level)}` : ''}</small>${item.summary ? `<p class="reading-summary">${escapeHtml(item.summary)}</p>` : ''}</div>
-        <div class="reading-actions"><button class="small-action" type="button" data-reading-action="toggle">${item.read ? '改为未读' : '读完了'}</button><button class="small-action" type="button" data-reading-action="delete" aria-label="删除 ${escapeHtml(item.title)}">删除</button></div>
+        <div class="reading-item-main"><strong class="reading-title">${escapeHtml(item.title)}</strong><small>${escapeHtml(item.source || '自选文章')} · ${escapeHtml(item.publishedAt || item.createdAt || '')}${item.level ? ` · ${escapeHtml(item.level)}` : ''}</small>${item.summary ? `<p class="reading-summary">${escapeHtml(item.summary)}</p>` : ''}</div>
+        <div class="reading-actions">${item.passage ? '<button class="small-action is-primary" type="button" data-reading-action="open">本站阅读</button>' : `<a class="small-action" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">打开文章 ↗</a>`}<button class="small-action" type="button" data-reading-action="toggle">${item.read ? '改为未读' : '读完了'}</button><button class="small-action" type="button" data-reading-action="delete" aria-label="删除 ${escapeHtml(item.title)}">删除</button></div>
       </article>`).join('');
   }
 
@@ -214,6 +217,10 @@
     if (!button || !row) return;
     const index = state.readings.findIndex((item) => item.id === row.dataset.readingId);
     if (index < 0) return;
+    if (button.dataset.readingAction === 'open') {
+      openLocalReading(state.readings[index]);
+      return;
+    }
     if (button.dataset.readingAction === 'delete') state.readings.splice(index, 1);
     else state.readings[index].read = !state.readings[index].read;
     saveState();
@@ -257,12 +264,43 @@
   }
 
   function seedStarterReadings() {
-    if (state.recommendationsSeeded) return;
-    const existingIds = new Set(state.readings.map((item) => item.id));
-    const newRecommendations = STARTER_READINGS.filter((item) => !existingIds.has(item.id));
+    const newRecommendations = [];
+    STARTER_READINGS.forEach((recommendation) => {
+      const existingIndex = state.readings.findIndex((item) => item.id === recommendation.id);
+      if (existingIndex === -1) {
+        newRecommendations.push(recommendation);
+        return;
+      }
+      const existing = state.readings[existingIndex];
+      state.readings[existingIndex] = {
+        ...recommendation,
+        ...existing,
+        source: recommendation.source,
+        publishedAt: recommendation.publishedAt,
+        level: recommendation.level,
+        summary: recommendation.summary,
+        passage: recommendation.passage,
+      };
+    });
     state.readings = [...newRecommendations, ...state.readings];
     state.recommendationsSeeded = true;
     saveState();
+  }
+
+  function openLocalReading(item) {
+    const heading = document.getElementById('readerArticleHeading');
+    const source = document.getElementById('readerArticleSource');
+    const title = document.getElementById('readerArticleTitle');
+    const original = document.getElementById('readerArticleOriginal');
+    const reader = document.getElementById('readerText');
+    source.textContent = `${item.source} · ${item.publishedAt} · ${item.level} · 本站英文学习版`;
+    title.textContent = item.title;
+    original.href = item.url;
+    heading.hidden = false;
+    reader.textContent = item.passage;
+    reader.contentEditable = 'false';
+    heading.scrollIntoView({ behavior: 'instant', block: 'center' });
+    reader.focus({ preventScroll: true });
   }
 
   function positionNearRange(element, rect) {
@@ -284,6 +322,7 @@
   }
 
   function updateSelectionAction() {
+    if (!document.getElementById('translationCard').hidden) return;
     const reader = document.getElementById('readerText');
     const selection = window.getSelection();
     if (!reader || !selection || selection.isCollapsed || !selection.rangeCount) {
@@ -420,6 +459,8 @@
     document.getElementById('closeTranslation').addEventListener('click', closeTranslation);
     document.getElementById('clearReader').addEventListener('click', () => {
       reader.textContent = '';
+      reader.contentEditable = 'true';
+      document.getElementById('readerArticleHeading').hidden = true;
       state.readerText = '';
       saveState();
       closeTranslation();
@@ -427,7 +468,7 @@
     });
     window.addEventListener('scroll', () => {
       if (!document.getElementById('translationCard').hidden) return;
-      action.hidden = true;
+      updateSelectionAction();
     }, { passive: true });
     window.addEventListener('resize', () => {
       action.hidden = true;

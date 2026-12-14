@@ -75,9 +75,10 @@
       </div>
       <div class="reader-desk panel" aria-labelledby="reader-title">
         <div class="reader-heading">
-          <div><p class="mini-label">READING DESK</p><h3 id="reader-title">阅读台</h3><p class="reader-description">打开推荐文章后，把想读的英文段落复制到这里。选中不熟悉的词或短语，就能在页面里查中文释义。</p></div>
-          <button id="clearReader" class="text-button" type="button">清空内容</button>
+          <div><p class="mini-label">READING DESK</p><h3 id="reader-title">阅读台</h3><p class="reader-description">点文章旁的「本站阅读」，正文会直接显示在这里。选中不熟悉的词或短语即可查中文释义；也可以清空后粘贴自己的阅读材料。</p></div>
+          <button id="clearReader" class="text-button" type="button">清空阅读台</button>
         </div>
+        <div class="reader-article-heading" id="readerArticleHeading" hidden><div><p class="mini-label" id="readerArticleSource"></p><h4 id="readerArticleTitle"></h4></div><a id="readerArticleOriginal" href="#" target="_blank" rel="noopener noreferrer">来源信息 ↗</a></div>
         <div id="readerText" class="reader-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="英文阅读区" data-placeholder="把一段英文粘贴或输入在这里……"></div>
         <p class="reader-footnote">只会把你选中的文字发送给 MyMemory 查询。查到的释义可以保存到下方词汇本。</p>
       </div>
