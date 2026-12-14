@@ -1,38 +1,32 @@
-# Shi Yi's Personal Site
+# 自习室 · 个人考研复习工作台
 
-Personal portfolio and project hub, published with GitHub Pages.
+一个基于 GitHub Pages 的个人复习网站，围绕每日计划、英语阅读、词汇复习和专业课资料整理。
 
-Site: https://shi-yitm.github.io/
+网站地址：[https://shi-yitm.github.io/](https://shi-yitm.github.io/)
 
-## Current Projects
+## 当前功能
 
-### CampusMall
+- 每日复习清单和近七天完成记录
+- 英语文章阅读清单，可添加链接、标记读完或移除
+- 个人词汇本，支持释义、例句和间隔复习
+- 将学习记录导出为 JSON 文件
+- 深色模式和移动端导航
+- 保留 Java Web 与计算机网络复习资料入口
 
-A static public demo of a campus-shopping project, focused on product browsing, cart flows, orders, coupons, and user pages.
+## 数据保存
 
-- Demo: https://shi-yitm.github.io/campus-mall/
-- Stack: HTML, CSS, JavaScript
-- Scope: public product demonstration only; no administration service is exposed from this repository.
+清单、词汇、打卡和主题偏好保存在当前浏览器的本地存储中。不同浏览器或设备之间不会自动同步。需要备份时，可在页面底部导出 JSON。
 
-### DeepSeek Monitor Widget
+## 本地预览
 
-A Windows desktop widget for monitoring DeepSeek API balance and token usage.
-
-- Repository: https://github.com/shi-yitm/deepseek-monitor-widget
-- Stack: Python, pywebview, HTML, CSS, JavaScript
-
-## Repository Structure
-
-The root contains the personal site and project pages. Each substantial project is maintained in its own repository; this site links to selected work and live demos.
-
-## Local Development
-
-Serve the repository with any static HTTP server, then visit the local address in a browser.
+在仓库目录运行任意静态 HTTP 服务，例如：
 
 ```powershell
 npx --yes serve -l 4173
 ```
 
-## License
+然后访问 `http://localhost:4173`。
 
-Content and code are provided for portfolio and learning purposes unless a project directory states otherwise.
+## 部署
+
+GitHub Pages 从 `main` 分支根目录发布。提交到 `main` 后，Pages 会自动更新。

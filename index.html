@@ -1,15 +1,145 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>十一 · 软件工程与项目作品集</title><link rel="stylesheet" href="style.css"></head>
-<body class="homepage theme-light">
-<nav class="navbar"><div class="container nav-inner"><a href="/" class="logo">十一</a><ul class="nav-links"><li><a href="/" class="active">首页</a></li><li><a href="/projects-page/">项目</a></li><li><a href="/tools.html">工具</a></li><li><a href="/blog-page/">博客</a></li><li><a href="/about-page/">关于</a></li></ul><button class="theme-toggle" aria-label="切换主题">🌙</button>
-      <button class="menu-toggle" aria-label="打开菜单" aria-expanded="false">☰</button></div></nav>
-<main>
-<section class="portfolio-console"><div class="container console-grid"><header class="console-intro"><p class="eyebrow">Software Engineering · 2026</p><h1>十一</h1><p class="console-role">软件工程在读 · 全栈开发方向</p><p class="console-summary">以真实项目驱动学习，从需求拆解、系统设计到上线交付，持续积累可运行、可复盘的工程作品。</p><div class="hero-actions"><a class="btn btn-primary" href="/projects-page/">浏览项目</a><a class="btn btn-outline" href="/blog-page/">阅读开发记录</a></div></header>
-<article class="campus-mall-feature" data-featured-project="campus-mall"><div class="feature-heading"><div><p class="eyebrow">Primary Project · Full Stack</p><h2>校园商城系统</h2></div><span class="project-status">可在线体验</span></div><img class="mall-preview" src="/images/campus-mall-home.png" alt="校园商城系统首页真实运行截图" width="1280" height="720"><p class="feature-responsibility"><strong>项目职责：</strong>负责整体架构与数据库设计，完成主要前后端功能开发；协调成员分工与接口联调，并承担最终代码整合和上线验收。</p><div class="project-stack" aria-label="技术栈"><span>Spring Boot</span><span>MyBatis</span><span>MySQL</span><span>JavaScript</span></div><div class="credential-box" aria-label="校园商城演示账号"><div><span>账号</span><strong>demo</strong><button type="button" data-copy="demo" aria-label="复制校园商城演示账号">复制</button></div><div><span>密码</span><strong>CampusMall2026!</strong><button type="button" data-copy="CampusMall2026!" aria-label="复制校园商城演示密码">复制</button></div></div><div class="feature-actions"><a class="btn btn-primary" href="/mall/">在线体验</a><a class="btn btn-outline" href="https://gitee.com/shi-yitm/campus-mall" target="_blank" rel="noopener noreferrer" target="_blank" rel="noopener noreferrer">Gitee 源码</a></div></article></div></section>
-<section class="section featured-projects"><div class="container"><div class="section-head"><div><p class="eyebrow">Selected Work</p><h2 class="section-title">精选项目</h2></div><a class="section-link" href="/projects-page/">查看全部项目</a></div><div class="project-grid" data-featured-project-list="other"><article class="project-card"><p class="project-kicker">01 · Web Application</p><h3 class="project-title">校园商城系统</h3><p class="project-desc">面向校园场景的完整商城实践，覆盖商品、用户、订单与后台管理链路。</p><div class="project-stack"><span>Spring Boot</span><span>MySQL</span></div><a href="/mall/">访问项目</a></article><article class="project-card"><p class="project-kicker">02 · Desktop Widget</p><h3 class="project-title">DeepSeek API 桌面监控组件</h3><p class="project-desc">固定在 Windows 桌面的轻量组件，实时呈现 API 余额与消耗数据。</p><div class="project-stack"><span>Python</span><span>pywebview</span></div><a href="article-8.html">阅读复盘</a></article><article class="project-card"><p class="project-kicker">03 · Publishing System</p><h3 class="project-title">个人博客与 CMS</h3><p class="project-desc">从内容编辑、SQLite 存储到 Nginx 部署的一体化个人发布系统。</p><div class="project-stack"><span>Node.js</span><span>SQLite</span></div><a href="article-5.html">查看开发记录</a></article></div></div></section>
-<section class="tool-preview"><div class="container tool-preview-inner"><div><p class="eyebrow">Utility Shelf</p><h2>工具箱</h2><p>把日常开发中可复用的小工具集中到一个安静、直接的入口。</p></div><a class="btn btn-outline" href="/tools.html">打开工具箱</a></div></section>
-<section class="section"><div class="container"><div class="section-head"><div><p class="eyebrow">Latest Notes</p><h2 class="section-title">最新文章</h2></div><a class="section-link" href="/blog-page/">全部文章</a></div><div class="post-grid" id="latestArticles"><article class="post-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:2rem">加载中...</article></div></div></section>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1e8">
+  <meta name="description" content="个人考研复习工作台，记录每日计划、英语阅读、词汇和专业课资料。">
+  <title>自习室 · 个人考研复习工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="自习室首页">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span><strong>自习室</strong><small>PERSONAL STUDY DESK</small></span>
+    </a>
+    <button class="mobile-menu" type="button" aria-label="打开导航" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="#today">今日计划</a>
+      <a href="#english">英语输入</a>
+      <a href="#vocabulary">词汇本</a>
+      <a href="#materials">专业课资料</a>
+    </nav>
+    <button class="theme-button" type="button" aria-label="切换深色模式">◐</button>
+  </header>
 
-<section class="section about-strip"><div class="container about-strip-inner"><div><p class="eyebrow">About & Contact</p><h2>持续把想法做成可运行的产品</h2></div><p>关注全栈开发、工程实践与项目复盘。欢迎通过 <a href="mailto:3366874431@qq.com">3366874431@qq.com</a> 联系交流。</p></div></section>
-</main><footer class="footer"><div class="container"><p>© 2026 十一 · 用代码记录成长</p></div></footer><script src="script.js"></script></body></html>
+  <main id="top" class="page-shell">
+    <section class="welcome-grid" aria-labelledby="welcome-title">
+      <div class="welcome-copy">
+        <p class="overline"><span class="live-dot"></span> YOUR EXAM SEASON, AT YOUR PACE</p>
+        <h1 id="welcome-title">把复习，放进<br><em>每一个普通日子。</em></h1>
+        <p class="welcome-text">读一点喜欢的英文，记下真正学会的东西。这里是你的个人考研复习桌面，慢慢搭建，也慢慢积累。</p>
+        <a class="text-link" href="#today">从今天开始 <span aria-hidden="true">↘</span></a>
+      </div>
+      <aside class="date-card" aria-label="今天的日期和复习提示">
+        <div class="date-card-top"><span>今天</span><span class="sun-mark" aria-hidden="true">✳</span></div>
+        <p class="date-number" id="todayDate">—</p>
+        <p class="date-weekday" id="todayWeekday">给自己留一点专注的时间</p>
+        <div class="date-rule"></div>
+        <p class="date-note">不求一下走很远，<br>先完成眼前这一小步。</p>
+      </aside>
+    </section>
+
+    <section id="today" class="section-block" aria-labelledby="today-title">
+      <div class="section-heading">
+        <div><p class="overline">A SMALL STEP COUNTS</p><h2 id="today-title">今天做什么</h2></div>
+        <p class="section-aside">勾选后会自动记在这台设备上</p>
+      </div>
+      <div class="today-grid">
+        <div class="task-panel panel">
+          <div class="panel-heading"><h3>今日清单</h3><span id="taskProgress" class="progress-label">0 / 4 完成</span></div>
+          <div class="task-list" id="taskList">
+            <label class="task-row"><input type="checkbox" data-task="reading"><span class="task-check" aria-hidden="true"></span><span class="task-copy"><strong>读一篇英文文章</strong><small>选一个今天感兴趣的话题</small></span><span class="task-kind">英语</span></label>
+            <label class="task-row"><input type="checkbox" data-task="words"><span class="task-check" aria-hidden="true"></span><span class="task-copy"><strong>复习到期词汇</strong><small>用词汇本回想，再看释义</small></span><span class="task-kind">英语</span></label>
+            <label class="task-row"><input type="checkbox" data-task="major"><span class="task-check" aria-hidden="true"></span><span class="task-copy"><strong>推进一个专业课知识点</strong><small>看一节、做几题，或复盘错题</small></span><span class="task-kind">专业课</span></label>
+            <label class="task-row"><input type="checkbox" data-task="note"><span class="task-check" aria-hidden="true"></span><span class="task-copy"><strong>留下一条学习记录</strong><small>写下今天记住的一件事</small></span><span class="task-kind">记录</span></label>
+          </div>
+        </div>
+        <aside class="week-panel panel">
+          <div class="panel-heading"><h3>这一周</h3><span class="week-spark" aria-hidden="true">✳</span></div>
+          <p class="week-count"><strong id="weekCount">0</strong><span>天有完成记录</span></p>
+          <div class="week-days" id="weekDays" aria-label="近七天完成情况"></div>
+          <p class="week-caption">完成任意一项，就算为今天留了一个记号。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="english" class="section-block english-section" aria-labelledby="english-title">
+      <div class="section-heading">
+        <div><p class="overline">READ WHAT YOU'RE CURIOUS ABOUT</p><h2 id="english-title">英语，融入日常</h2></div>
+        <p class="section-aside">从喜欢的主题开始，再把表达带回自己的写作里</p>
+      </div>
+      <div class="english-grid">
+        <div class="reading-panel panel">
+          <div class="panel-heading"><div><p class="mini-label">READING LIST</p><h3>我的阅读清单</h3></div><span id="readingCount" class="count-pill">0 篇</span></div>
+          <form id="readingForm" class="inline-form">
+            <label class="visually-hidden" for="readingTitle">文章标题</label>
+            <input id="readingTitle" name="title" type="text" maxlength="120" placeholder="文章标题" required>
+            <label class="visually-hidden" for="readingUrl">文章链接</label>
+            <input id="readingUrl" name="url" type="url" placeholder="https://…" required>
+            <button class="button button-dark" type="submit">加入清单 <span aria-hidden="true">＋</span></button>
+          </form>
+          <p id="readingMessage" class="form-message" role="status" aria-live="polite"></p>
+          <div id="readingItems" class="reading-items"><p class="empty-state">把想读的文章链接放在这里，读完后标记完成。</p></div>
+        </div>
+        <aside class="sources-panel panel">
+          <p class="mini-label">PLACES TO READ</p>
+          <h3>找一篇好文章</h3>
+          <p class="sources-intro">按阅读难度挑选，链接会在新窗口打开。</p>
+          <div class="source-group"><span>轻松开始</span><a href="https://jamesclear.com/articles" target="_blank" rel="noopener noreferrer">James Clear <b>↗</b></a><a href="https://www.bbc.co.uk/learningenglish" target="_blank" rel="noopener noreferrer">BBC Learning English <b>↗</b></a></div>
+          <div class="source-group"><span>日常阅读</span><a href="https://www.bbc.com/future" target="_blank" rel="noopener noreferrer">BBC Future <b>↗</b></a><a href="https://theconversation.com/" target="_blank" rel="noopener noreferrer">The Conversation <b>↗</b></a><a href="https://www.npr.org/" target="_blank" rel="noopener noreferrer">NPR <b>↗</b></a></div>
+          <div class="source-group"><span>进阶挑战</span><a href="https://aeon.co/" target="_blank" rel="noopener noreferrer">Aeon <b>↗</b></a><a href="https://www.theatlantic.com/" target="_blank" rel="noopener noreferrer">The Atlantic <b>↗</b></a></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="vocabulary" class="section-block vocabulary-section" aria-labelledby="vocabulary-title">
+      <div class="section-heading">
+        <div><p class="overline">KEEP THE WORDS THAT MATTER</p><h2 id="vocabulary-title">词汇本</h2></div>
+        <p class="section-aside">遇到值得记住的词，就把它收进来</p>
+      </div>
+      <div class="vocabulary-grid">
+        <div class="word-form-panel panel">
+          <p class="mini-label">ADD A WORD</p><h3>记下新表达</h3>
+          <form id="wordForm" class="word-form">
+            <label for="wordText">单词或短语</label><input id="wordText" name="word" type="text" maxlength="100" placeholder="e.g. make sense of" required>
+            <label for="wordMeaning">释义</label><input id="wordMeaning" name="meaning" type="text" maxlength="240" placeholder="理解；弄明白" required>
+            <label for="wordExample">原文或自己的例句 <span>选填</span></label><textarea id="wordExample" name="example" rows="3" maxlength="500" placeholder="留一句能帮你记住它的话"></textarea>
+            <button class="button button-dark" type="submit">保存到词汇本 <span aria-hidden="true">↗</span></button>
+          </form>
+        </div>
+        <div class="review-panel panel">
+          <div class="panel-heading"><div><p class="mini-label">SPACED REVIEW</p><h3>今天复习</h3></div><span id="dueCount" class="count-pill">0 个待复习</span></div>
+          <div id="dueWords" class="due-words"><p class="empty-state">词汇本还是空的。读到喜欢的表达时，可以把它记在左边。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="materials" class="section-block materials-section" aria-labelledby="materials-title">
+      <div class="section-heading">
+        <div><p class="overline">YOUR STUDY SHELF</p><h2 id="materials-title">专业课资料</h2></div>
+        <p class="section-aside">把已有的复习材料放回一个清楚的入口</p>
+      </div>
+      <div class="materials-grid">
+        <a class="material-card" href="javaweb-review.html"><span class="material-number">01</span><span class="material-copy"><small>JAVA WEB</small><strong>Java Web 复习资料</strong><span>知识梳理与章节练习</span></span><span class="material-arrow" aria-hidden="true">↗</span></a>
+        <a class="material-card" href="JavaWeb过滤器与DAO模式填空题详解.html"><span class="material-number">02</span><span class="material-copy"><small>JAVA WEB · PRACTICE</small><strong>过滤器与 DAO 模式</strong><span>填空题和逐题解析</span></span><span class="material-arrow" aria-hidden="true">↗</span></a>
+        <a class="material-card" href="计算机网络考试题库-详细解答.html"><span class="material-number">03</span><span class="material-copy"><small>COMPUTER NETWORKS</small><strong>计算机网络题库</strong><span>考试题目与详细解答</span></span><span class="material-arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="closing-note" aria-label="数据保存说明">
+      <span class="closing-mark" aria-hidden="true">✳</span>
+      <p>你的清单、词汇和打卡记录保存在当前浏览器中。<br><span>把今天做过的事留在这里，明天从那里接着走。</span></p>
+      <button id="exportData" class="text-button" type="button">导出我的记录 <span aria-hidden="true">↓</span></button>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a class="footer-brand" href="#top">自习室</a><span>一页一页地读，一天一天地走。</span><span>PERSONAL EXAM STUDY DESK</span></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>

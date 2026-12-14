@@ -1,281 +1,298 @@
-function escapeHtml(v) {
-    return String(v || "").replace(/[&<>"']/g, function (c) {
-        return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
-    });
-}
+(function () {
+  'use strict';
 
-async function copyText(value, dependencies = {}) {
-    const clipboard = dependencies.clipboard;
-    const documentRef = dependencies.document;
+  const STORAGE_KEY = 'study-desk-v1';
+  const THEME_KEY = 'study-desk-theme';
+  const DAY_NAMES = ['日', '一', '二', '三', '四', '五', '六'];
+  const TASKS = ['reading', 'words', 'major', 'note'];
+  let toastTimer;
 
-    if (clipboard && typeof clipboard.writeText === 'function') {
-        try {
-            await clipboard.writeText(value);
-            return true;
-        } catch (_) {
-            // Some browsers expose Clipboard API but deny access outside secure contexts.
-        }
-    }
-
-    if (!documentRef?.body || typeof documentRef.createElement !== 'function') {
-        return false;
-    }
-
-    let temporaryInput;
+  function readState() {
     try {
-        temporaryInput = documentRef.createElement('textarea');
-        temporaryInput.value = value;
-        temporaryInput.readOnly = true;
-        temporaryInput.style?.setProperty('position', 'fixed');
-        temporaryInput.style?.setProperty('opacity', '0');
-        documentRef.body.appendChild(temporaryInput);
-        temporaryInput.select();
-        return documentRef.execCommand('copy') === true;
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      return {
+        tasks: saved.tasks && typeof saved.tasks === 'object' ? saved.tasks : {},
+        history: saved.history && typeof saved.history === 'object' ? saved.history : {},
+        readings: Array.isArray(saved.readings) ? saved.readings : [],
+        words: Array.isArray(saved.words) ? saved.words : [],
+      };
     } catch (_) {
-        return false;
-    } finally {
-        if (temporaryInput) {
-            try {
-                documentRef.body.removeChild(temporaryInput);
-            } catch (_) {
-                // The node may already have been detached by page code.
-            }
-        }
+      return { tasks: {}, history: {}, readings: [], words: [] };
     }
-}
+  }
 
-function initCopyButtons(options = {}) {
-    const documentRef = options.document;
-    if (!documentRef || typeof documentRef.addEventListener !== 'function') {
-        return () => {};
-    }
+  let state = readState();
 
-    const clipboard = options.clipboard;
-    const setTimer = options.setTimeout || setTimeout;
-    const clearTimer = options.clearTimeout || clearTimeout;
-    const restoreDelay = options.restoreDelay ?? 1600;
-    const timers = new WeakMap();
-    const activeTimers = new Set();
-    const originals = new WeakMap();
-    const clickVersions = new WeakMap();
-    let disposed = false;
-
-    const handleClick = async (event) => {
-        if (disposed) {
-            return;
-        }
-
-        const button = event.target?.closest?.('[data-copy]');
-        if (!button?.dataset) {
-            return;
-        }
-
-        if (!originals.has(button)) {
-            originals.set(button, {
-                text: button.textContent,
-                ariaLabel: button.getAttribute('aria-label'),
-            });
-        }
-
-        const oldTimer = timers.get(button);
-        if (oldTimer !== undefined) {
-            clearTimer(oldTimer);
-            activeTimers.delete(oldTimer);
-            timers.delete(button);
-        }
-
-        const version = (clickVersions.get(button) || 0) + 1;
-        clickVersions.set(button, version);
-        const copied = await copyText(button.dataset.copy, {
-            clipboard,
-            document: documentRef,
-        });
-
-        if (disposed || clickVersions.get(button) !== version) {
-            return;
-        }
-
-        const status = copied ? '已复制' : '复制失败，请手动选择';
-        button.textContent = status;
-        button.setAttribute('aria-label', status);
-
-        let timer;
-        timer = setTimer(() => {
-            activeTimers.delete(timer);
-            if (disposed || clickVersions.get(button) !== version) {
-                return;
-            }
-            const original = originals.get(button);
-            button.textContent = original.text;
-            if (original.ariaLabel === null) {
-                button.removeAttribute?.('aria-label');
-            } else {
-                button.setAttribute('aria-label', original.ariaLabel);
-            }
-            timers.delete(button);
-            originals.delete(button);
-        }, restoreDelay);
-        timers.set(button, timer);
-        activeTimers.add(timer);
-    };
-
-    documentRef.addEventListener('click', handleClick);
-    return () => {
-        documentRef.removeEventListener('click', handleClick);
-        disposed = true;
-        for (const timer of activeTimers) {
-            clearTimer(timer);
-        }
-        activeTimers.clear();
-    };
-}
-
-function initMobileNavigation(documentRef, windowRef) {
-    if (!documentRef || !windowRef) {
-        return;
-    }
-
-    const nav = documentRef.querySelector('.nav-links');
-    const toggle = documentRef.querySelector('.menu-toggle');
-
-    toggle?.addEventListener('click', (event) => {
-        event.stopPropagation();
-        const isOpen = nav?.classList.toggle('is-open') ?? false;
-        toggle.setAttribute('aria-expanded', String(isOpen));
-    });
-
-    documentRef.addEventListener('click', (event) => {
-        if (!nav || !toggle || windowRef.innerWidth > 720) {
-            return;
-        }
-
-        const target = event.target;
-        if (target && !nav.contains(target) && !toggle.contains(target)) {
-            nav.classList.remove('is-open');
-            toggle.setAttribute('aria-expanded', 'false');
-        }
-    });
-
-    windowRef.addEventListener('resize', () => {
-        if (windowRef.innerWidth > 720) {
-            nav?.classList.remove('is-open');
-            toggle?.setAttribute('aria-expanded', 'false');
-        }
-    });
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { copyText, initCopyButtons, initMobileNavigation };
-}
-
-if (typeof document !== 'undefined' && typeof window !== 'undefined') {
-    initMobileNavigation(document, window);
-    initCopyButtons({
-        document,
-        clipboard: typeof navigator !== 'undefined' ? navigator.clipboard : undefined,
-        setTimeout: window.setTimeout.bind(window),
-        clearTimeout: window.clearTimeout.bind(window),
-    });
-}
-
-/* ===== Dark Mode Toggle ===== */
-function initThemeToggle(documentRef, windowRef) {
-    console.log('[Theme] initThemeToggle called');
-    if (!documentRef || !windowRef) return;
-    
-    const STORAGE_KEY = 'blog-theme';
-    const html = documentRef.documentElement;
-    const toggle = documentRef.querySelector('.theme-toggle');
-    
-    // Load saved theme or respect OS preference
-    function getPreferredTheme() {
-        const saved = windowRef.localStorage?.getItem(STORAGE_KEY);
-        if (saved) return saved;
-        return windowRef.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    
-    function applyTheme(theme) {
-        console.log('[Theme] Applying:', theme);
-        html.setAttribute('data-theme', theme);
-        if (toggle) {
-            toggle.textContent = theme === 'dark' ? '☀️' : '🌙';
-            toggle.setAttribute('aria-label', theme === 'dark' ? '切换到亮色模式' : '切换到暗色模式');
-        }
-    }
-    
-    // Apply on load
-    applyTheme(getPreferredTheme());
-    
-    // Toggle on click
-    toggle?.addEventListener('click', () => {
-        console.log('[Theme] Toggle clicked');
-        const current = html.getAttribute('data-theme') || 'light';
-        const next = current === 'dark' ? 'light' : 'dark';
-        applyTheme(next);
-        windowRef.localStorage?.setItem(STORAGE_KEY, next);
-    });
-    
-    // Listen for OS preference changes
-    windowRef.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener('change', (e) => {
-        if (!windowRef.localStorage?.getItem(STORAGE_KEY)) {
-            applyTheme(e.matches ? 'dark' : 'light');
-        }
-    });
-}
-
-if (typeof document !== 'undefined' && typeof window !== 'undefined') {
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function() { initThemeToggle(document, window); });
-    } else {
-        initThemeToggle(document, window);
-    }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports.initThemeToggle = initThemeToggle;
-}
-
-/* ===== Homepage: Load Latest Articles ===== */
-async function loadLatestArticles(documentRef) {
-    if (!documentRef) return;
-    
-    const container = documentRef.getElementById('latestPosts');
-    if (!container) return;
-    
+  function saveState() {
     try {
-        const res = await fetch('/blog-api/articles?limit=3');
-        if (!res.ok) throw new Error('API error');
-        const data = await res.json();
-        const articles = data.data || [];
-        
-        if (articles.length === 0) {
-            container.innerHTML = '<article class="post-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:2rem">暂无文章</article>';
-            return;
-        }
-        
-        container.innerHTML = articles.map(a => {
-            const tagClass = (a.category === '技术' || a.category === 'tech') ? 'tag-dev' : 'tag-life';
-            const tagText = a.category || '未分类';
-            const date = a.created_at ? a.created_at.split('T')[0] : '';
-            const excerpt = a.summary || '';
-            const link = '/blog-api/post/' + a.id;
-            const readingTime = Math.ceil((a.content || '').length / 500);
-            return '<article class="post-card">' +
-                '<div class="post-tag ' + tagClass + '">' + escapeHtml(tagText) + '</div>' +
-                '<h3 class="post-title"><a href="' + link + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(a.title) + '</a></h3>' +
-                '<p class="post-excerpt">' + escapeHtml(excerpt) + '</p>' +
-                '<div class="post-meta"><span>' + date + ' · ' + readingTime + ' 分钟阅读</span>' +
-                '<a class="post-readmore" href="' + link + '">阅读全文</a></div></article>';
-        }).join('');
-    } catch (err) {
-        container.innerHTML = '<article class="post-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:2rem">文章加载失败</article>';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch (_) {
+      showToast('浏览器空间不足，记录暂时无法保存');
+      return false;
     }
-}
+  }
 
-if (typeof document !== 'undefined' && typeof window !== 'undefined') {
-    loadLatestArticles(document);
-}
+  function localDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
 
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports.loadLatestArticles = loadLatestArticles;
-}
+  function todayKey() {
+    return localDate(new Date());
+  }
+
+  function escapeHtml(value) {
+    return String(value || '').replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[char]));
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 2400);
+  }
+
+  function updateDate() {
+    const now = new Date();
+    const date = document.getElementById('todayDate');
+    const weekday = document.getElementById('todayWeekday');
+    if (date) {
+      date.textContent = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric' }).format(now);
+    }
+    if (weekday) weekday.textContent = `星期${DAY_NAMES[now.getDay()]} · 给自己留一点专注的时间`;
+  }
+
+  function getTodayTasks() {
+    if (!state.tasks[todayKey()]) state.tasks[todayKey()] = {};
+    return state.tasks[todayKey()];
+  }
+
+  function renderTasks() {
+    const todayTasks = getTodayTasks();
+    document.querySelectorAll('[data-task]').forEach((input) => {
+      input.checked = Boolean(todayTasks[input.dataset.task]);
+    });
+    const done = TASKS.filter((task) => todayTasks[task]).length;
+    const progress = document.getElementById('taskProgress');
+    if (progress) progress.textContent = `${done} / ${TASKS.length} 完成`;
+
+    const history = { ...state.history };
+    Object.keys(state.tasks).forEach((day) => {
+      if (Object.values(state.tasks[day] || {}).some(Boolean)) history[day] = true;
+    });
+    state.history = history;
+
+    const days = [];
+    const now = new Date();
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+      days.push({ key: localDate(date), label: DAY_NAMES[date.getDay()], isToday: offset === 0 });
+    }
+    const weekDays = document.getElementById('weekDays');
+    if (weekDays) {
+      weekDays.innerHTML = days.map((day) => `
+        <span class="week-day${state.history[day.key] ? ' is-done' : ''}${day.isToday ? ' is-today' : ''}" aria-label="${day.key}${state.history[day.key] ? ' 已完成' : ' 未记录'}">
+          <span class="week-day-dot" aria-hidden="true"></span><span>${day.label}</span>
+        </span>`).join('');
+    }
+    const weekCount = document.getElementById('weekCount');
+    if (weekCount) weekCount.textContent = String(days.filter((day) => state.history[day.key]).length);
+  }
+
+  function renderReadings() {
+    const list = document.getElementById('readingItems');
+    const count = document.getElementById('readingCount');
+    if (!list || !count) return;
+    count.textContent = `${state.readings.length} 篇`;
+    if (state.readings.length === 0) {
+      list.innerHTML = '<p class="empty-state">把想读的文章链接放在这里，读完后标记完成。</p>';
+      return;
+    }
+    list.innerHTML = state.readings.map((item) => `
+      <article class="reading-item${item.read ? ' is-read' : ''}" data-reading-id="${escapeHtml(item.id)}">
+        <div class="reading-item-main"><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a><small>${escapeHtml(item.url)}</small></div>
+        <div class="reading-actions"><button class="small-action" type="button" data-reading-action="toggle">${item.read ? '改为未读' : '读完了'}</button><button class="small-action" type="button" data-reading-action="delete" aria-label="删除 ${escapeHtml(item.title)}">删除</button></div>
+      </article>`).join('');
+  }
+
+  function renderWords() {
+    const list = document.getElementById('dueWords');
+    const dueCount = document.getElementById('dueCount');
+    if (!list || !dueCount) return;
+    const today = todayKey();
+    const due = state.words.filter((word) => !word.nextReview || word.nextReview <= today);
+    dueCount.textContent = `${due.length} 个待复习`;
+    if (due.length === 0) {
+      list.innerHTML = state.words.length
+        ? '<p class="empty-state">今天的词汇已经复习完了。新词会在合适的时候再次出现。</p>'
+        : '<p class="empty-state">词汇本还是空的。读到喜欢的表达时，可以把它记在左边。</p>';
+      return;
+    }
+    list.innerHTML = due.map((word) => `
+      <article class="word-card" data-word-id="${escapeHtml(word.id)}">
+        <div class="word-card-top"><h4>${escapeHtml(word.word)}</h4><small>已复习 ${Number(word.reviews) || 0} 次</small></div>
+        <p class="word-meaning">${escapeHtml(word.meaning)}</p>
+        ${word.example ? `<p class="word-example">${escapeHtml(word.example)}</p>` : ''}
+        <div class="word-actions"><button class="small-action is-primary" type="button" data-word-action="remembered">记住了 · 稍后再看</button><button class="small-action" type="button" data-word-action="again">还不熟 · 明天再看</button><button class="small-action" type="button" data-word-action="delete">删除</button></div>
+      </article>`).join('');
+  }
+
+  function addReading(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const title = String(data.get('title') || '').trim();
+    const rawUrl = String(data.get('url') || '').trim();
+    const message = document.getElementById('readingMessage');
+    let url;
+    try {
+      url = new URL(rawUrl);
+      if (!['http:', 'https:'].includes(url.protocol)) throw new Error('protocol');
+    } catch (_) {
+      if (message) message.textContent = '请填写以 http:// 或 https:// 开头的有效链接。';
+      return;
+    }
+    if (!title) return;
+    state.readings.unshift({ id: crypto.randomUUID?.() || String(Date.now()), title, url: url.href, read: false, createdAt: todayKey() });
+    saveState();
+    form.reset();
+    if (message) message.textContent = '';
+    renderReadings();
+    showToast('文章已加入阅读清单');
+  }
+
+  function handleReadingAction(event) {
+    const button = event.target.closest('[data-reading-action]');
+    const row = event.target.closest('[data-reading-id]');
+    if (!button || !row) return;
+    const index = state.readings.findIndex((item) => item.id === row.dataset.readingId);
+    if (index < 0) return;
+    if (button.dataset.readingAction === 'delete') state.readings.splice(index, 1);
+    else state.readings[index].read = !state.readings[index].read;
+    saveState();
+    renderReadings();
+  }
+
+  function addWord(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const word = String(data.get('word') || '').trim();
+    const meaning = String(data.get('meaning') || '').trim();
+    const example = String(data.get('example') || '').trim();
+    if (!word || !meaning) return;
+    state.words.unshift({ id: crypto.randomUUID?.() || String(Date.now()), word, meaning, example, reviews: 0, nextReview: todayKey() });
+    saveState();
+    form.reset();
+    renderWords();
+    showToast('已收进词汇本，今天可以开始复习');
+  }
+
+  function handleWordAction(event) {
+    const button = event.target.closest('[data-word-action]');
+    const row = event.target.closest('[data-word-id]');
+    if (!button || !row) return;
+    const index = state.words.findIndex((word) => word.id === row.dataset.wordId);
+    if (index < 0) return;
+    if (button.dataset.wordAction === 'delete') {
+      state.words.splice(index, 1);
+    } else {
+      const word = state.words[index];
+      const interval = button.dataset.wordAction === 'again' ? 1 : [1, 2, 4, 7, 14, 30][Math.min(Number(word.reviews) || 0, 5)];
+      word.reviews = (Number(word.reviews) || 0) + 1;
+      const next = new Date();
+      next.setDate(next.getDate() + interval);
+      word.nextReview = localDate(next);
+    }
+    saveState();
+    renderWords();
+    if (state.words.length === 0) showToast('词汇本已更新');
+  }
+
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    const button = document.querySelector('.theme-button');
+    if (button) {
+      button.textContent = theme === 'dark' ? '☼' : '◐';
+      button.setAttribute('aria-label', theme === 'dark' ? '切换浅色模式' : '切换深色模式');
+    }
+  }
+
+  function initTheme() {
+    let saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (_) { /* Keep the default theme. */ }
+    const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+    setTheme(saved || (prefersDark ? 'dark' : 'light'));
+    document.querySelector('.theme-button')?.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      setTheme(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (_) { showToast('主题已切换，但浏览器未保存偏好'); }
+    });
+  }
+
+  function initMobileMenu() {
+    const button = document.querySelector('.mobile-menu');
+    const nav = document.querySelector('.main-nav');
+    if (!button || !nav) return;
+    button.addEventListener('click', () => {
+      const open = nav.classList.toggle('is-open');
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', open ? '关闭导航' : '打开导航');
+      button.textContent = open ? '×' : '☰';
+    });
+    nav.addEventListener('click', (event) => {
+      if (event.target.closest('a')) {
+        nav.classList.remove('is-open');
+        button.setAttribute('aria-expanded', 'false');
+        button.setAttribute('aria-label', '打开导航');
+        button.textContent = '☰';
+      }
+    });
+  }
+
+  function exportData() {
+    const payload = { exportedAt: new Date().toISOString(), ...state };
+    const file = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = `study-desk-${todayKey()}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    showToast('复习记录已导出');
+  }
+
+  function init() {
+    updateDate();
+    renderTasks();
+    renderReadings();
+    renderWords();
+    initTheme();
+    initMobileMenu();
+
+    document.getElementById('taskList')?.addEventListener('change', (event) => {
+      const input = event.target.closest('[data-task]');
+      if (!input) return;
+      getTodayTasks()[input.dataset.task] = input.checked;
+      if (input.checked) state.history[todayKey()] = true;
+      renderTasks();
+      saveState();
+    });
+    document.getElementById('readingForm')?.addEventListener('submit', addReading);
+    document.getElementById('readingItems')?.addEventListener('click', handleReadingAction);
+    document.getElementById('wordForm')?.addEventListener('submit', addWord);
+    document.getElementById('dueWords')?.addEventListener('click', handleWordAction);
+    document.getElementById('exportData')?.addEventListener('click', exportData);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+}());
