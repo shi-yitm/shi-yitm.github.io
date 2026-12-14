@@ -3,9 +3,47 @@
 
   const STORAGE_KEY = 'study-desk-v1';
   const THEME_KEY = 'study-desk-theme';
+  const MAX_TRANSLATION_LENGTH = 100;
   const DAY_NAMES = ['日', '一', '二', '三', '四', '五', '六'];
   const TASKS = ['reading', 'words', 'major', 'note'];
+  const STARTER_READINGS = [
+    {
+      id: 'starter-ai-language-level-1',
+      title: 'People do not understand the language of AI agents — level 1',
+      url: 'https://www.newsinlevels.com/products/people-do-not-understand-the-language-of-ai-agents-level-1/',
+      source: 'News in Levels',
+      publishedAt: '2026-12-14',
+      level: 'Level 1 · 科技',
+      summary: '用简短句子介绍 AI 程序如何彼此交流，以及专家为何希望制定新规则。',
+      read: false,
+    },
+    {
+      id: 'starter-germany-election-level-1',
+      title: 'Far-right party wins in Germany — level 1',
+      url: 'https://www.newsinlevels.com/products/far-right-party-wins-in-germany-level-1/',
+      source: 'News in Levels',
+      publishedAt: '2026-12-14',
+      level: 'Level 1 · 时事',
+      summary: '了解德国一个州的新领导人如何产生，练习政治新闻中的基础表达。',
+      read: false,
+    },
+    {
+      id: 'starter-pizza-companies-level-1',
+      title: 'Pizza companies are closing in the US — level 1',
+      url: 'https://www.newsinlevels.com/products/pizza-companies-are-closing-in-the-us-level-1/',
+      source: 'News in Levels',
+      publishedAt: '2026-12-11',
+      level: 'Level 1 · 生活',
+      summary: '从披萨店客流变化聊外卖应用和物价，主题贴近日常生活。',
+      read: false,
+    },
+  ];
   let toastTimer;
+  let readerSaveTimer;
+  let translationRequest;
+  let translationSequence = 0;
+  let selectedPhrase = '';
+  let completedTranslation = '';
 
   function readState() {
     try {
@@ -15,9 +53,11 @@
         history: saved.history && typeof saved.history === 'object' ? saved.history : {},
         readings: Array.isArray(saved.readings) ? saved.readings : [],
         words: Array.isArray(saved.words) ? saved.words : [],
+        readerText: typeof saved.readerText === 'string' ? saved.readerText : '',
+        recommendationsSeeded: saved.recommendationsSeeded === true,
       };
     } catch (_) {
-      return { tasks: {}, history: {}, readings: [], words: [] };
+      return { tasks: {}, history: {}, readings: [], words: [], readerText: '', recommendationsSeeded: false };
     }
   }
 
@@ -117,7 +157,7 @@
     }
     list.innerHTML = state.readings.map((item) => `
       <article class="reading-item${item.read ? ' is-read' : ''}" data-reading-id="${escapeHtml(item.id)}">
-        <div class="reading-item-main"><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a><small>${escapeHtml(item.url)}</small></div>
+        <div class="reading-item-main"><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a><small>${escapeHtml(item.source || '自选文章')} · ${escapeHtml(item.publishedAt || item.createdAt || '')}${item.level ? ` · ${escapeHtml(item.level)}` : ''}</small>${item.summary ? `<p class="reading-summary">${escapeHtml(item.summary)}</p>` : ''}</div>
         <div class="reading-actions"><button class="small-action" type="button" data-reading-action="toggle">${item.read ? '改为未读' : '读完了'}</button><button class="small-action" type="button" data-reading-action="delete" aria-label="删除 ${escapeHtml(item.title)}">删除</button></div>
       </article>`).join('');
   }
@@ -160,7 +200,7 @@
       return;
     }
     if (!title) return;
-    state.readings.unshift({ id: crypto.randomUUID?.() || String(Date.now()), title, url: url.href, read: false, createdAt: todayKey() });
+    state.readings.unshift({ id: crypto.randomUUID?.() || String(Date.now()), title, url: url.href, source: url.hostname.replace(/^www\./, ''), read: false, createdAt: todayKey() });
     saveState();
     form.reset();
     if (message) message.textContent = '';
@@ -214,6 +254,185 @@
     saveState();
     renderWords();
     if (state.words.length === 0) showToast('词汇本已更新');
+  }
+
+  function seedStarterReadings() {
+    if (state.recommendationsSeeded) return;
+    const existingIds = new Set(state.readings.map((item) => item.id));
+    const newRecommendations = STARTER_READINGS.filter((item) => !existingIds.has(item.id));
+    state.readings = [...newRecommendations, ...state.readings];
+    state.recommendationsSeeded = true;
+    saveState();
+  }
+
+  function positionNearRange(element, rect) {
+    const width = element.offsetWidth || 150;
+    const height = element.offsetHeight || 48;
+    const left = Math.max(12, Math.min(window.innerWidth - width - 12, rect.left + rect.width / 2 - width / 2));
+    let top = rect.bottom + 10;
+    if (top + height > window.innerHeight - 12) top = rect.top - height - 10;
+    element.style.left = `${left}px`;
+    element.style.top = `${Math.max(12, top)}px`;
+  }
+
+  function closeTranslation() {
+    translationSequence += 1;
+    translationRequest?.abort();
+    translationRequest = null;
+    document.getElementById('translationCard').hidden = true;
+    document.getElementById('selectionAction').hidden = true;
+  }
+
+  function updateSelectionAction() {
+    const reader = document.getElementById('readerText');
+    const selection = window.getSelection();
+    if (!reader || !selection || selection.isCollapsed || !selection.rangeCount) {
+      document.getElementById('selectionAction').hidden = true;
+      return;
+    }
+    const range = selection.getRangeAt(0);
+    if (!reader.contains(range.commonAncestorContainer)) {
+      document.getElementById('selectionAction').hidden = true;
+      return;
+    }
+    selectedPhrase = selection.toString().trim();
+    if (!selectedPhrase) {
+      document.getElementById('selectionAction').hidden = true;
+      return;
+    }
+    document.getElementById('translationCard').hidden = true;
+    const action = document.getElementById('selectionAction');
+    action.hidden = false;
+    positionNearRange(action, range.getBoundingClientRect());
+  }
+
+  async function translateSelectedText() {
+    const query = selectedPhrase.trim();
+    const card = document.getElementById('translationCard');
+    const status = document.getElementById('translationStatus');
+    const result = document.getElementById('translationResult');
+    const saveButton = document.getElementById('saveTranslation');
+    const title = document.getElementById('translationTitle');
+    const selectionAction = document.getElementById('selectionAction');
+    if (!query) return;
+
+    translationRequest?.abort();
+    const requestId = ++translationSequence;
+    translationRequest = new AbortController();
+    completedTranslation = '';
+    title.textContent = query;
+    result.textContent = '';
+    status.classList.remove('is-error');
+    saveButton.disabled = true;
+    saveButton.textContent = '保存到词汇本';
+    card.hidden = false;
+    const actionBounds = selectionAction.getBoundingClientRect();
+    selectionAction.hidden = true;
+    positionNearRange(card, actionBounds);
+
+    if (query.length > MAX_TRANSLATION_LENGTH) {
+      status.textContent = '请只选一个单词或短语，最多 100 个字符。';
+      status.classList.add('is-error');
+      return;
+    }
+
+    status.textContent = '正在查询中文释义……';
+    const timeout = window.setTimeout(() => translationRequest?.abort(), 12000);
+    try {
+      const endpoint = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(query)}&langpair=en%7Czh-CN`;
+      const response = await fetch(endpoint, { signal: translationRequest.signal });
+      if (!response.ok) throw new Error('service');
+      const data = await response.json();
+      if (requestId !== translationSequence) return;
+      const translatedText = String(data.responseData?.translatedText || '').trim();
+      if (data.responseStatus !== 200 || !translatedText) throw new Error('empty');
+      completedTranslation = translatedText;
+      status.textContent = '自动翻译结果';
+      result.textContent = translatedText;
+      saveButton.disabled = false;
+    } catch (error) {
+      if (error.name === 'AbortError' && requestId !== translationSequence) return;
+      status.textContent = '暂时没有查到释义，请检查网络后重试。';
+      status.classList.add('is-error');
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+
+  function saveSelectedTranslation() {
+    if (!selectedPhrase || !completedTranslation) return;
+    const normalized = selectedPhrase.toLocaleLowerCase();
+    const alreadySaved = state.words.some((word) => word.word.trim().toLocaleLowerCase() === normalized);
+    if (alreadySaved) {
+      showToast('这个表达已经在词汇本里了');
+      return;
+    }
+    state.words.unshift({
+      id: crypto.randomUUID?.() || String(Date.now()),
+      word: selectedPhrase,
+      meaning: completedTranslation,
+      example: '',
+      reviews: 0,
+      nextReview: todayKey(),
+    });
+    saveState();
+    renderWords();
+    const saveButton = document.getElementById('saveTranslation');
+    saveButton.disabled = true;
+    saveButton.textContent = '已保存';
+    showToast('释义已保存到词汇本');
+  }
+
+  function initReaderDesk() {
+    const reader = document.getElementById('readerText');
+    const action = document.getElementById('selectionAction');
+    if (!reader || !action) return;
+    reader.textContent = state.readerText;
+
+    reader.addEventListener('input', () => {
+      state.readerText = reader.innerText;
+      window.clearTimeout(readerSaveTimer);
+      readerSaveTimer = window.setTimeout(saveState, 450);
+    });
+    reader.addEventListener('paste', (event) => {
+      const plainText = event.clipboardData?.getData('text/plain');
+      if (plainText === undefined) return;
+      event.preventDefault();
+      const selection = window.getSelection();
+      if (!selection?.rangeCount) return;
+      const range = selection.getRangeAt(0);
+      range.deleteContents();
+      const textNode = document.createTextNode(plainText);
+      range.insertNode(textNode);
+      range.setStartAfter(textNode);
+      range.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      reader.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    reader.addEventListener('mouseup', updateSelectionAction);
+    reader.addEventListener('keyup', updateSelectionAction);
+    document.addEventListener('selectionchange', () => window.setTimeout(updateSelectionAction, 30));
+
+    document.getElementById('translateSelection').addEventListener('mousedown', (event) => event.preventDefault());
+    document.getElementById('translateSelection').addEventListener('click', translateSelectedText);
+    document.getElementById('saveTranslation').addEventListener('click', saveSelectedTranslation);
+    document.getElementById('closeTranslation').addEventListener('click', closeTranslation);
+    document.getElementById('clearReader').addEventListener('click', () => {
+      reader.textContent = '';
+      state.readerText = '';
+      saveState();
+      closeTranslation();
+      showToast('阅读区已清空');
+    });
+    window.addEventListener('scroll', () => {
+      if (!document.getElementById('translationCard').hidden) return;
+      action.hidden = true;
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+      action.hidden = true;
+      if (!document.getElementById('translationCard').hidden) closeTranslation();
+    });
   }
 
   function setTheme(theme) {
@@ -272,11 +491,13 @@
 
   function init() {
     updateDate();
+    seedStarterReadings();
     renderTasks();
     renderReadings();
     renderWords();
     initTheme();
     initMobileMenu();
+    initReaderDesk();
 
     document.getElementById('taskList')?.addEventListener('change', (event) => {
       const input = event.target.closest('[data-task]');
