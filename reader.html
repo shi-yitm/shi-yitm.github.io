@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1e8">
+  <title>阅读器 · 自习室</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body class="reader-page">
+  <header class="reader-topbar">
+    <a class="reader-back" href="index.html#english">← 返回自习室</a>
+    <span class="reader-brand">自习室 <small>FOCUS READER</small></span>
+    <button class="reader-theme" id="readerTheme" type="button" aria-label="切换深色模式">◐</button>
+  </header>
+  <main class="reader-layout">
+    <article class="article-reader" aria-labelledby="articleTitle">
+      <div class="article-meta-line"><span id="articleSource">News in Levels</span><span id="articleDate">2026-12-14</span><span id="articleLevel">Level 1</span></div>
+      <h1 id="articleTitle">正在打开文章……</h1>
+      <p class="article-lede" id="articleLede"></p>
+      <div class="reading-progress"><span id="readingProgressBar"></span></div>
+      <div class="article-body" id="articleBody"></div>
+      <footer class="article-footer"><span>本文为站内英语学习版，根据来源信息改写。</span><a id="originalSource" href="#" target="_blank" rel="noopener noreferrer">查看来源 ↗</a></footer>
+    </article>
+    <aside class="reader-tools" aria-label="阅读工具">
+      <section class="reader-tool-card lookup-card">
+        <p class="mini-label">WORD LOOKUP</p><h2>查一个词</h2>
+        <p>选中文章中的单词或短语，点击浮出的按钮即可查询。也可以直接输入。</p>
+        <form id="lookupForm"><input id="lookupInput" type="text" maxlength="100" placeholder="e.g. responsible"><button type="submit">查释义</button></form>
+        <div id="lookupResult" class="lookup-result" hidden><span id="lookupStatus"></span><strong id="lookupMeaning"></strong><button id="saveLookup" type="button" disabled>保存到词汇本</button></div>
+      </section>
+      <section class="reader-tool-card progress-card">
+        <p class="mini-label">READING NOTE</p><h2>读到这里</h2>
+        <p id="readingPercent">0% 已读</p><button id="markRead" class="mark-read" type="button">标记这篇读完</button>
+      </section>
+      <section class="reader-tool-card tips-card"><p class="mini-label">A QUIET METHOD</p><p>先读懂段落大意，再查真正影响理解的词。留下一个例句，比收藏一串孤立的单词更容易记住。</p></section>
+    </aside>
+  </main>
+  <div id="readerSelectionAction" class="reader-selection-action" hidden><button id="selectionLookup" type="button">查释义</button></div>
+  <div id="readerToast" class="reader-toast" role="status" aria-live="polite"></div>
+  <script src="reader.js"></script>
+</body>
+</html>

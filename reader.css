@@ -1,0 +1,70 @@
+.reader-page { min-height: 100vh; background: #ebe8dd; }
+.reader-topbar { position: sticky; z-index: 10; top: 0; display: flex; align-items: center; justify-content: space-between; min-height: 66px; padding: 0 max(4vw, calc((100vw - 1280px) / 2)); border-bottom: 1px solid var(--line); background: rgb(235 232 221 / 94%); backdrop-filter: blur(16px); }
+.reader-back { color: var(--forest); font-size: 12px; text-decoration: none; }
+.reader-back:hover { text-decoration: underline; }
+.reader-brand { color: var(--forest-deep); font-family: 'Noto Serif SC', serif; font-size: 14px; font-weight: 600; letter-spacing: .08em; }
+.reader-brand small { margin-left: 8px; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 8px; letter-spacing: .13em; }
+.reader-theme { display: grid; width: 35px; height: 35px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+.reader-layout { display: grid; grid-template-columns: minmax(0, 800px) 260px; gap: 40px; align-items: start; width: min(1100px, calc(100% - 42px)); margin: 0 auto; padding: 64px 0 100px; }
+.article-reader { min-width: 0; padding: clamp(30px, 5vw, 66px) clamp(24px, 6vw, 78px) 52px; border: 1px solid #dddace; background: #fffdf6; box-shadow: 0 24px 60px rgb(55 57 44 / 8%); }
+.article-meta-line { display: flex; flex-wrap: wrap; gap: 10px 18px; color: var(--forest); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.article-meta-line span + span { position: relative; }
+.article-meta-line span + span::before { position: absolute; left: -11px; color: #b8b9ab; content: '·'; }
+.article-reader h1 { max-width: 690px; margin: 20px 0 13px; color: var(--ink); font-family: 'Noto Serif SC', serif; font-size: clamp(30px, 4.4vw, 50px); font-weight: 600; letter-spacing: -.055em; line-height: 1.38; }
+.article-lede { max-width: 640px; margin-bottom: 28px; color: var(--ink-soft); font-family: 'Noto Serif SC', serif; font-size: 15px; line-height: 2; }
+.reading-progress { height: 3px; margin: 0 0 37px; background: #e3e2d8; }
+.reading-progress span { display: block; width: 0; height: 100%; background: var(--forest); transition: width .2s ease; }
+.article-body { color: #303a33; font-family: Georgia, 'Noto Serif SC', serif; font-size: 17px; line-height: 2.08; }
+.article-body p { margin: 0 0 1.45em; }
+.article-body p:first-child::first-letter { color: var(--forest); float: left; margin: 8px 10px 0 0; font-size: 3.6em; line-height: .72; }
+.article-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 42px; padding-top: 18px; border-top: 1px solid #deded2; color: var(--muted); font-size: 10px; }
+.article-footer a { color: var(--forest); text-decoration: none; white-space: nowrap; }
+.article-footer a:hover { text-decoration: underline; }
+.reader-tools { position: sticky; top: 95px; display: grid; gap: 12px; }
+.reader-tool-card { padding: 21px 20px; border: 1px solid var(--line); border-radius: 4px; background: rgb(255 253 246 / 76%); }
+.reader-tool-card h2 { margin: 5px 0 8px; font-family: 'Noto Serif SC', serif; font-size: 19px; font-weight: 600; }
+.reader-tool-card > p:not(.mini-label) { margin: 0; color: var(--ink-soft); font-size: 11px; line-height: 1.8; }
+#lookupForm { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: 14px; }
+#lookupInput { width: 100%; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; background: #fffefa; color: var(--ink); font-size: 11px; }
+#lookupForm button, .mark-read { min-height: 38px; padding: 0 11px; border: 0; border-radius: 3px; background: var(--forest); color: white; cursor: pointer; font-size: 10px; font-weight: 600; }
+#lookupForm button:hover, .mark-read:hover { background: var(--forest-deep); }
+.lookup-result { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+#lookupStatus { display: block; color: var(--muted); font-size: 10px; }
+#lookupMeaning { display: block; margin-top: 5px; color: var(--forest-deep); font-family: 'Noto Serif SC', serif; font-size: 18px; line-height: 1.6; }
+#saveLookup { margin-top: 10px; padding: 7px 10px; border: 1px solid var(--forest); border-radius: 3px; background: transparent; color: var(--forest); cursor: pointer; font-size: 10px; }
+#saveLookup:disabled { cursor: default; opacity: .5; }
+.progress-card p:not(.mini-label) { margin: 12px 0; color: var(--forest); font-family: Georgia, serif; font-size: 27px; }
+.mark-read { width: 100%; }
+.tips-card { border-color: #cbd9c7; background: #e1ebde; }
+.reader-selection-action { position: fixed; z-index: 20; }
+.reader-selection-action button { padding: 9px 12px; border: 0; border-radius: 3px; background: var(--forest-deep); color: white; box-shadow: 0 6px 18px rgb(33 47 38 / 22%); cursor: pointer; font-size: 11px; }
+.reader-toast { position: fixed; z-index: 30; right: 22px; bottom: 22px; padding: 11px 15px; border-radius: 4px; background: var(--forest-deep); color: white; font-size: 11px; opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; }
+.reader-toast.is-visible { opacity: 1; transform: translateY(0); }
+html[data-theme='dark'] .reader-page { background: #19221d; }
+html[data-theme='dark'] .reader-topbar { background: rgb(25 34 29 / 94%); }
+html[data-theme='dark'] .article-reader { border-color: #3b483e; background: #232d26; }
+html[data-theme='dark'] .article-body { color: #dfe8df; }
+html[data-theme='dark'] .reader-tool-card { border-color: #3b483e; background: #27322b; }
+html[data-theme='dark'] #lookupInput { border-color: #455249; background: #202a23; }
+html[data-theme='dark'] .tips-card { border-color: #415a46; background: #293d2e; }
+
+@media (max-width: 820px) {
+  .reader-layout { grid-template-columns: 1fr; gap: 16px; padding-top: 28px; }
+  .reader-tools { position: static; grid-template-columns: 1fr 1fr; }
+  .tips-card { grid-column: 1 / -1; }
+  .article-reader { padding: 32px 25px 42px; }
+}
+
+@media (max-width: 560px) {
+  .reader-topbar { min-height: 60px; padding: 0 17px; }
+  .reader-brand small { display: none; }
+  .reader-layout { width: calc(100% - 24px); padding: 17px 0 60px; }
+  .article-reader { padding: 27px 19px 35px; }
+  .article-reader h1 { font-size: 29px; }
+  .article-lede { font-size: 13px; line-height: 1.8; }
+  .article-body { font-size: 16px; line-height: 2; }
+  .article-footer { display: block; line-height: 1.8; }
+  .article-footer a { display: block; margin-top: 8px; }
+  .reader-tools { grid-template-columns: 1fr; }
+  .tips-card { grid-column: auto; }
+}
