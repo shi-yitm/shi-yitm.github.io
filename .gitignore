@@ -5,3 +5,8 @@ node_modules/
 server-backup/
 *.db
 *.env
+__pycache__/
+.venv/
+Thumbs.db
+.vscode/
+.idea/

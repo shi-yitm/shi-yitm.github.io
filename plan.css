@@ -1,0 +1,132 @@
+#plan {
+  --plan-paper: #f8efe1;
+  --plan-card: #fffbf3;
+  --plan-ink: #35291f;
+  --plan-muted: #695546;
+  --plan-border: #dbccb8;
+  --plan-input-border: #9b806a;
+  --plan-accent: #8c472b;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--plan-border);
+  border-radius: 1rem;
+  background: var(--plan-paper);
+  color: var(--plan-ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
+  line-height: 1.6;
+}
+
+[data-theme="dark"] #plan,
+#plan[data-theme="dark"] {
+  --plan-paper: #29231e;
+  --plan-card: #342b24;
+  --plan-ink: #f3e6d4;
+  --plan-muted: #d3beaa;
+  --plan-border: #56473a;
+  --plan-input-border: #a38c75;
+  --plan-accent: #efac85;
+  color-scheme: dark;
+}
+
+#plan .plan-header h2,
+#plan .plan-block h3,
+#plan .plan-card h4 {
+  margin: 0 0 0.5rem;
+  color: var(--plan-ink);
+  line-height: 1.3;
+}
+
+#plan .plan-countdown {
+  margin: 0.75rem 0 0.125rem;
+  color: var(--plan-accent);
+  font-size: clamp(1.15rem, 3vw, 1.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#plan .plan-note {
+  margin: 0;
+  color: var(--plan-muted);
+  font-size: 0.9rem;
+}
+
+#plan .plan-block {
+  margin-top: 1.5rem;
+}
+
+#plan .plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+#plan .plan-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--plan-border);
+  border-radius: 0.75rem;
+  background: var(--plan-card);
+}
+
+#plan .plan-stages {
+  margin: 0;
+}
+
+#plan .plan-stages dt {
+  margin-top: 0.75rem;
+  color: var(--plan-accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+#plan .plan-stages dd {
+  margin: 0.125rem 0 0;
+}
+
+#plan .plan-schools {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+
+#plan .plan-schools li + li {
+  margin-top: 0.25rem;
+}
+
+#plan .plan-schools .plan-note {
+  display: inline-block;
+}
+
+#plan .plan-focus-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+#plan .plan-focus {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--plan-input-border);
+  border-radius: 0.5rem;
+  background: var(--plan-card);
+  color: var(--plan-ink);
+  font: inherit;
+  resize: vertical;
+}
+
+#plan .plan-focus::placeholder {
+  color: var(--plan-muted);
+  opacity: 1;
+}
+
+#plan .plan-focus:focus-visible {
+  outline: 2px solid var(--plan-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  #plan .plan-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
