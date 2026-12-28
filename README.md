@@ -45,4 +45,3 @@ GitHub Pages 从 `main` 分支根目录发布。提交到 `main` 后，Pages 会
 - `plan.css` / `plan.js`：复习规划区样式与倒计时、本周重点逻辑
 - `reader.html` / `reader.css` / `reader.js`：专注阅读页
 - `javaweb-review.html` 等：课程复习资料页
-- `images/`：早期文章配图，暂保留
