@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f4f1e8">
   <title>阅读器 · 自习室</title>
   <link rel="stylesheet" href="style.css">
@@ -12,7 +12,13 @@
   <header class="reader-topbar">
     <a class="reader-back" href="index.html#english">← 返回自习室</a>
     <span class="reader-brand">自习室 <small>FOCUS READER</small></span>
-    <button class="reader-theme" id="readerTheme" type="button" aria-label="切换深色模式">◐</button>
+    <div class="reader-topbar-actions">
+      <label class="reader-toggle" title="点词翻译开关">
+        <input type="checkbox" id="tapLookupToggle" checked>
+        <span>点词翻译</span>
+      </label>
+      <button class="reader-theme" id="readerTheme" type="button" aria-label="切换深色模式">◐</button>
+    </div>
   </header>
   <main class="reader-layout">
     <article class="article-reader" aria-labelledby="articleTitle">
@@ -26,8 +32,8 @@
     <aside class="reader-tools" aria-label="阅读工具">
       <section class="reader-tool-card lookup-card">
         <p class="mini-label">WORD LOOKUP</p><h2>查一个词</h2>
-        <p>选中文章中的单词或短语，点击浮出的按钮即可查询。也可以直接输入。</p>
-        <form id="lookupForm"><input id="lookupInput" type="text" maxlength="100" placeholder="e.g. responsible"><button type="submit">查释义</button></form>
+        <p>点一下文章里的单词，或长按拖选短语，释义会出现在底部卡片里。也可以直接输入。</p>
+        <form id="lookupForm"><input id="lookupInput" type="text" maxlength="300" placeholder="e.g. responsible"><button type="submit">查释义</button></form>
         <div id="lookupResult" class="lookup-result" hidden><span id="lookupStatus"></span><strong id="lookupMeaning"></strong><button id="saveLookup" type="button" disabled>保存到词汇本</button></div>
       </section>
       <section class="reader-tool-card progress-card">
@@ -37,7 +43,20 @@
       <section class="reader-tool-card tips-card"><p class="mini-label">A QUIET METHOD</p><p>先读懂段落大意，再查真正影响理解的词。留下一个例句，比收藏一串孤立的单词更容易记住。</p></section>
     </aside>
   </main>
-  <div id="readerSelectionAction" class="reader-selection-action" hidden><button id="selectionLookup" type="button">查释义</button></div>
+  <div id="readerSelectionAction" class="reader-selection-action" hidden><button id="selectionLookup" type="button">翻译</button></div>
+  <div id="wordSheetBackdrop" class="word-sheet-backdrop" hidden></div>
+  <section id="wordSheet" class="word-sheet" hidden aria-label="单词卡片" role="dialog">
+    <div class="word-sheet-handle" id="wordSheetHandle"></div>
+    <button class="word-sheet-close" id="wordSheetClose" type="button" aria-label="关闭">✕</button>
+    <p class="word-sheet-word" id="sheetWord"></p>
+    <p class="word-sheet-status" id="sheetStatus"></p>
+    <p class="word-sheet-meaning" id="sheetMeaning"></p>
+    <button class="word-sheet-retry" id="sheetRetry" type="button" hidden>重试</button>
+    <div class="word-sheet-actions">
+      <button id="sheetSpeak" type="button">🔊 朗读</button>
+      <button id="sheetSave" type="button" disabled>保存到词汇本</button>
+    </div>
+  </section>
   <div id="readerToast" class="reader-toast" role="status" aria-live="polite"></div>
   <script src="reader.js"></script>
 </body>
