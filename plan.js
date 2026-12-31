@@ -5,46 +5,65 @@
   const millisecondsPerDay = 24 * 60 * 60 * 1000;
   const weekFocusKey = 'study-desk-week-focus';
 
-  function initPlan() {
-    const plan = document.getElementById('plan');
-    if (!plan) return;
+  function updateCountdowns() {
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const daysLeft = Math.round((examDay - today) / millisecondsPerDay);
 
-    const countdown = plan.querySelector('#examCountdown');
-    if (countdown) {
-      function updateCountdown() {
-        const now = new Date();
-        // 按本地日历日期计算，避免夏令时影响天数。
-        const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-        const daysLeft = (examDay - today) / millisecondsPerDay;
+    const countdown = document.getElementById('examCountdown');
+    const heroCountdown = document.getElementById('heroCountdown');
 
-        if (daysLeft > 0) {
-          countdown.textContent = `距离考研初试还有 ${daysLeft} 天`;
-        } else if (daysLeft === 0) {
-          countdown.textContent = '今天是暂定的初试日';
-        } else {
-          countdown.textContent = '暂定的初试日期已过';
-        }
-      }
-
-      updateCountdown();
-      window.setInterval(updateCountdown, 60_000);
+    if (daysLeft > 0) {
+      if (countdown) countdown.textContent = `距离考研初试还有 ${daysLeft} 天`;
+      if (heroCountdown) heroCountdown.textContent = `距初试 ${daysLeft} 天`;
+    } else if (daysLeft === 0) {
+      if (countdown) countdown.textContent = '今天是暂定的初试日';
+      if (heroCountdown) heroCountdown.textContent = '今日初试';
+    } else {
+      if (countdown) countdown.textContent = '暂定的初试日期已过';
+      if (heroCountdown) heroCountdown.textContent = '已完成初试';
     }
+  }
 
-    const weekFocus = plan.querySelector('#weekFocus');
+  function initPlan() {
+    updateCountdowns();
+    window.setInterval(updateCountdowns, 60_000);
+
+    const weekFocus = document.getElementById('weekFocus');
+    const statusEl = document.getElementById('weekFocusStatus');
     if (!weekFocus) return;
 
-    try {
-      const savedFocus = window.localStorage.getItem(weekFocusKey);
-      if (savedFocus !== null) weekFocus.value = savedFocus;
-    } catch {
-      // 浏览器限制存储时，输入框仍然可以编辑。
+    let saveHintTimer;
+    function loadFocus() {
+      try {
+        const savedFocus = window.localStorage.getItem(weekFocusKey);
+        if (savedFocus !== null) weekFocus.value = savedFocus;
+      } catch (_) {
+        // 浏览器限制存储时仍可输入
+      }
     }
+
+    loadFocus();
 
     weekFocus.addEventListener('input', () => {
       try {
         window.localStorage.setItem(weekFocusKey, weekFocus.value);
-      } catch {
-        // 保留当前输入的内容。
+        if (statusEl) {
+          statusEl.textContent = '已保存';
+          window.clearTimeout(saveHintTimer);
+          saveHintTimer = window.setTimeout(() => {
+            statusEl.textContent = '自动保存到本地';
+          }, 1500);
+        }
+      } catch (_) {
+        if (statusEl) statusEl.textContent = '本地存储受限';
+      }
+    });
+
+    window.addEventListener('study-desk:week-focus-sync', (event) => {
+      if (typeof event.detail === 'string') {
+        weekFocus.value = event.detail;
+        if (statusEl) statusEl.textContent = '已从备份恢复';
       }
     });
   }

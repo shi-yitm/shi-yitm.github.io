@@ -2,6 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'study-desk-v1';
+  const WEEK_FOCUS_KEY = 'study-desk-week-focus';
   const THEME_KEY = 'study-desk-theme';
   const DAY_NAMES = ['日', '一', '二', '三', '四', '五', '六'];
   const TASKS = ['reading', 'words', 'major', 'note'];
@@ -40,7 +41,12 @@
       read: false,
     },
   ];
+  const STARTER_IDS = new Set(STARTER_READINGS.map((item) => item.id));
+
   let toastTimer;
+  let activeWordTab = 'due';
+  let wordSearchQuery = '';
+  const revealedWordIds = new Set();
 
   function readState() {
     try {
@@ -50,10 +56,18 @@
         history: saved.history && typeof saved.history === 'object' ? saved.history : {},
         readings: Array.isArray(saved.readings) ? saved.readings : [],
         words: Array.isArray(saved.words) ? saved.words : [],
+        dismissedStarterIds: Array.isArray(saved.dismissedStarterIds) ? saved.dismissedStarterIds : [],
         recommendationsSeeded: saved.recommendationsSeeded === true,
       };
     } catch (_) {
-      return { tasks: {}, history: {}, readings: [], words: [], recommendationsSeeded: false };
+      return {
+        tasks: {},
+        history: {},
+        readings: [],
+        words: [],
+        dismissedStarterIds: [],
+        recommendationsSeeded: false,
+      };
     }
   }
 
@@ -92,7 +106,7 @@
     toast.textContent = message;
     toast.classList.add('is-visible');
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 2400);
+    toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 2600);
   }
 
   function updateDate() {
@@ -118,6 +132,10 @@
     const done = TASKS.filter((task) => todayTasks[task]).length;
     const progress = document.getElementById('taskProgress');
     if (progress) progress.textContent = `${done} / ${TASKS.length} 完成`;
+    const bar = document.getElementById('taskProgressBar');
+    if (bar) bar.style.width = `${Math.round((done / TASKS.length) * 100)}%`;
+    const heroStat = document.getElementById('heroTaskStat');
+    if (heroStat) heroStat.textContent = `今日清单 ${done} / ${TASKS.length}`;
 
     const history = { ...state.history };
     Object.keys(state.tasks).forEach((day) => {
@@ -145,39 +163,117 @@
   function renderReadings() {
     const list = document.getElementById('readingItems');
     const count = document.getElementById('readingCount');
+    const restoreBtn = document.getElementById('restoreStarters');
     if (!list || !count) return;
+
     count.textContent = `${state.readings.length} 篇`;
+    if (restoreBtn) {
+      const hasDismissed = state.dismissedStarterIds.some((id) => STARTER_IDS.has(id));
+      restoreBtn.hidden = !hasDismissed;
+    }
+
     if (state.readings.length === 0) {
       list.innerHTML = '<p class="empty-state">把想读的文章链接放在这里，读完后标记完成。</p>';
       return;
     }
     list.innerHTML = state.readings.map((item) => `
       <article class="reading-item${item.read ? ' is-read' : ''}" data-reading-id="${escapeHtml(item.id)}">
-        <div class="reading-item-main"><strong class="reading-title">${escapeHtml(item.title)}</strong><small>${escapeHtml(item.source || '自选文章')} · ${escapeHtml(item.publishedAt || item.createdAt || '')}${item.level ? ` · ${escapeHtml(item.level)}` : ''}</small>${item.summary ? `<p class="reading-summary">${escapeHtml(item.summary)}</p>` : ''}</div>
-        <div class="reading-actions">${item.passage ? `<button class="small-action is-primary" type="button" data-reading-action="open">本站阅读 ↗</button>` : `<a class="small-action" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">打开文章 ↗</a>`}<button class="small-action" type="button" data-reading-action="toggle">${item.read ? '改为未读' : '读完了'}</button><button class="small-action" type="button" data-reading-action="delete" aria-label="删除 ${escapeHtml(item.title)}">删除</button></div>
+        <div class="reading-item-main">
+          <strong class="reading-title">${escapeHtml(item.title)}</strong>
+          <small>${escapeHtml(item.source || '自选文章')} · ${escapeHtml(item.publishedAt || item.createdAt || '')}${item.level ? ` · ${escapeHtml(item.level)}` : ''}</small>
+          ${item.summary ? `<p class="reading-summary">${escapeHtml(item.summary)}</p>` : ''}
+        </div>
+        <div class="reading-actions">
+          ${item.passage ? '<button class="small-action is-primary" type="button" data-reading-action="open">本站阅读 ↗</button>' : `<a class="small-action" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">打开文章 ↗</a>`}
+          <button class="small-action" type="button" data-reading-action="toggle">${item.read ? '改为未读' : '读完了'}</button>
+          <button class="small-action" type="button" data-reading-action="delete" aria-label="删除 ${escapeHtml(item.title)}">删除</button>
+        </div>
       </article>`).join('');
   }
 
   function renderWords() {
     const list = document.getElementById('dueWords');
     const dueCount = document.getElementById('dueCount');
-    if (!list || !dueCount) return;
+    const allCount = document.getElementById('allCount');
+    const searchWrap = document.getElementById('wordSearchWrap');
+    if (!list || !dueCount || !allCount) return;
+
     const today = todayKey();
     const due = state.words.filter((word) => !word.nextReview || word.nextReview <= today);
-    dueCount.textContent = `${due.length} 个待复习`;
-    if (due.length === 0) {
+    dueCount.textContent = String(due.length);
+    allCount.textContent = String(state.words.length);
+
+    document.querySelectorAll('[data-word-tab]').forEach((tab) => {
+      const active = tab.dataset.wordTab === activeWordTab;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    if (searchWrap) searchWrap.hidden = activeWordTab !== 'all';
+
+    if (activeWordTab === 'due') {
+      if (due.length === 0) {
+        list.innerHTML = state.words.length
+          ? '<p class="empty-state">今天的到期词汇已经复习完了。可以切换到「全部词汇」回顾或检索词条。</p>'
+          : '<p class="empty-state">词汇本还是空的。读到喜欢的表达时，可以把它记在左边。</p>';
+        return;
+      }
+      list.innerHTML = due.map((word) => {
+        const revealed = revealedWordIds.has(word.id);
+        return `
+          <article class="word-card" data-word-id="${escapeHtml(word.id)}">
+            <div class="word-card-top">
+              <h4>${escapeHtml(word.word)}</h4>
+              <small>已复习 ${Number(word.reviews) || 0} 次</small>
+            </div>
+            ${revealed ? '' : '<button class="word-reveal-btn" type="button" data-word-action="reveal">先回想一下，点击显示释义与例句</button>'}
+            <div class="word-answer"${revealed ? '' : ' hidden'}>
+              <p class="word-meaning">${escapeHtml(word.meaning)}</p>
+              ${word.example ? `<p class="word-example">${escapeHtml(word.example)}</p>` : ''}
+            </div>
+            <div class="word-actions">
+              <button class="small-action is-primary" type="button" data-word-action="remembered">记住了 · 稍后再看</button>
+              <button class="small-action" type="button" data-word-action="again">还不熟 · 明天再看</button>
+              <button class="small-action" type="button" data-word-action="delete">删除</button>
+            </div>
+          </article>`;
+      }).join('');
+      return;
+    }
+
+    const q = wordSearchQuery.trim().toLowerCase();
+    const filtered = q
+      ? state.words.filter((w) =>
+        String(w.word || '').toLowerCase().includes(q)
+        || String(w.meaning || '').toLowerCase().includes(q)
+        || String(w.example || '').toLowerCase().includes(q))
+      : state.words;
+
+    if (filtered.length === 0) {
       list.innerHTML = state.words.length
-        ? '<p class="empty-state">今天的词汇已经复习完了。新词会在合适的时候再次出现。</p>'
+        ? '<p class="empty-state">没有找到匹配的词汇或释义。</p>'
         : '<p class="empty-state">词汇本还是空的。读到喜欢的表达时，可以把它记在左边。</p>';
       return;
     }
-    list.innerHTML = due.map((word) => `
-      <article class="word-card" data-word-id="${escapeHtml(word.id)}">
-        <div class="word-card-top"><h4>${escapeHtml(word.word)}</h4><small>已复习 ${Number(word.reviews) || 0} 次</small></div>
-        <p class="word-meaning">${escapeHtml(word.meaning)}</p>
-        ${word.example ? `<p class="word-example">${escapeHtml(word.example)}</p>` : ''}
-        <div class="word-actions"><button class="small-action is-primary" type="button" data-word-action="remembered">记住了 · 稍后再看</button><button class="small-action" type="button" data-word-action="again">还不熟 · 明天再看</button><button class="small-action" type="button" data-word-action="delete">删除</button></div>
-      </article>`).join('');
+
+    list.innerHTML = filtered.map((word) => {
+      const isDue = !word.nextReview || word.nextReview <= today;
+      const scheduleText = isDue ? '今日待复习' : `下次复习 ${word.nextReview}`;
+      return `
+        <article class="word-card" data-word-id="${escapeHtml(word.id)}">
+          <div class="word-card-top">
+            <h4>${escapeHtml(word.word)}</h4>
+            <span class="word-meta-tag">${escapeHtml(scheduleText)}</span>
+          </div>
+          <div class="word-answer">
+            <p class="word-meaning">${escapeHtml(word.meaning)}</p>
+            ${word.example ? `<p class="word-example">${escapeHtml(word.example)}</p>` : ''}
+          </div>
+          <div class="word-actions">
+            <small style="color:var(--muted);align-self:center;margin-right:auto">已复习 ${Number(word.reviews) || 0} 次</small>
+            <button class="small-action" type="button" data-word-action="delete">删除</button>
+          </div>
+        </article>`;
+    }).join('');
   }
 
   function addReading(event) {
@@ -196,7 +292,14 @@
       return;
     }
     if (!title) return;
-    state.readings.unshift({ id: crypto.randomUUID?.() || String(Date.now()), title, url: url.href, source: url.hostname.replace(/^www\./, ''), read: false, createdAt: todayKey() });
+    state.readings.unshift({
+      id: crypto.randomUUID?.() || String(Date.now()),
+      title,
+      url: url.href,
+      source: url.hostname.replace(/^www\./, ''),
+      read: false,
+      createdAt: todayKey(),
+    });
     saveState();
     form.reset();
     if (message) message.textContent = '';
@@ -210,14 +313,29 @@
     if (!button || !row) return;
     const index = state.readings.findIndex((item) => item.id === row.dataset.readingId);
     if (index < 0) return;
+
     if (button.dataset.readingAction === 'open') {
       window.location.href = `reader.html?id=${encodeURIComponent(state.readings[index].id)}`;
       return;
     }
-    if (button.dataset.readingAction === 'delete') state.readings.splice(index, 1);
-    else state.readings[index].read = !state.readings[index].read;
+    if (button.dataset.readingAction === 'delete') {
+      const removed = state.readings.splice(index, 1)[0];
+      if (removed && STARTER_IDS.has(removed.id) && !state.dismissedStarterIds.includes(removed.id)) {
+        state.dismissedStarterIds.push(removed.id);
+      }
+      showToast('已从阅读清单移除');
+    } else {
+      state.readings[index].read = !state.readings[index].read;
+    }
     saveState();
     renderReadings();
+  }
+
+  function restoreStarterReadings() {
+    state.dismissedStarterIds = [];
+    seedStarterReadings();
+    renderReadings();
+    showToast('已恢复默认推荐文章');
   }
 
   function addWord(event) {
@@ -228,7 +346,14 @@
     const meaning = String(data.get('meaning') || '').trim();
     const example = String(data.get('example') || '').trim();
     if (!word || !meaning) return;
-    state.words.unshift({ id: crypto.randomUUID?.() || String(Date.now()), word, meaning, example, reviews: 0, nextReview: todayKey() });
+    state.words.unshift({
+      id: crypto.randomUUID?.() || String(Date.now()),
+      word,
+      meaning,
+      example,
+      reviews: 0,
+      nextReview: todayKey(),
+    });
     saveState();
     form.reset();
     renderWords();
@@ -239,29 +364,42 @@
     const button = event.target.closest('[data-word-action]');
     const row = event.target.closest('[data-word-id]');
     if (!button || !row) return;
-    const index = state.words.findIndex((word) => word.id === row.dataset.wordId);
+    const id = row.dataset.wordId;
+    const index = state.words.findIndex((word) => word.id === id);
     if (index < 0) return;
-    if (button.dataset.wordAction === 'delete') {
+
+    const action = button.dataset.wordAction;
+    if (action === 'reveal') {
+      revealedWordIds.add(id);
+      renderWords();
+      return;
+    }
+    if (action === 'delete') {
       state.words.splice(index, 1);
+      revealedWordIds.delete(id);
+      showToast('词条已删除');
     } else {
       const word = state.words[index];
-      const interval = button.dataset.wordAction === 'again' ? 1 : [1, 2, 4, 7, 14, 30][Math.min(Number(word.reviews) || 0, 5)];
+      const interval = action === 'again' ? 1 : [1, 2, 4, 7, 14, 30][Math.min(Number(word.reviews) || 0, 5)];
       word.reviews = (Number(word.reviews) || 0) + 1;
       const next = new Date();
       next.setDate(next.getDate() + interval);
       word.nextReview = localDate(next);
+      revealedWordIds.delete(id);
+      showToast(action === 'again' ? '已标记还不熟，明天再次复习' : `已记住，${interval} 天后再次复习`);
     }
     saveState();
     renderWords();
-    if (state.words.length === 0) showToast('词汇本已更新');
   }
 
   function seedStarterReadings() {
+    const dismissed = new Set(state.dismissedStarterIds);
     const newRecommendations = [];
     STARTER_READINGS.forEach((recommendation) => {
+      if (dismissed.has(recommendation.id)) return;
       const existingIndex = state.readings.findIndex((item) => item.id === recommendation.id);
       if (existingIndex === -1) {
-        newRecommendations.push(recommendation);
+        newRecommendations.push({ ...recommendation });
         return;
       }
       const existing = state.readings[existingIndex];
@@ -275,26 +413,35 @@
         passage: recommendation.passage,
       };
     });
-    state.readings = [...newRecommendations, ...state.readings];
-    state.recommendationsSeeded = true;
-    saveState();
+    if (newRecommendations.length > 0 || !state.recommendationsSeeded) {
+      state.readings = [...newRecommendations, ...state.readings];
+      state.recommendationsSeeded = true;
+      saveState();
+    }
   }
 
   function setTheme(theme) {
     document.documentElement.dataset.theme = theme;
-    const button = document.querySelector('.theme-button');
+    const isDark = theme === 'dark';
+    const button = document.getElementById('themeToggle');
+    const sun = document.getElementById('iconSun');
+    const moon = document.getElementById('iconMoon');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (sun) sun.style.display = isDark ? 'none' : '';
+    if (moon) moon.style.display = isDark ? '' : 'none';
     if (button) {
-      button.textContent = theme === 'dark' ? '☼' : '◐';
-      button.setAttribute('aria-label', theme === 'dark' ? '切换浅色模式' : '切换深色模式');
+      button.setAttribute('aria-label', isDark ? '切换浅色晨纸模式' : '切换深色夜灯模式');
+      button.setAttribute('title', isDark ? '当前夜灯模式，点击切换晨纸' : '当前晨纸模式，点击切换夜灯');
     }
+    if (meta) meta.setAttribute('content', isDark ? '#131917' : '#f6f4ee');
   }
 
   function initTheme() {
     let saved = null;
-    try { saved = localStorage.getItem(THEME_KEY); } catch (_) { /* Keep the default theme. */ }
+    try { saved = localStorage.getItem(THEME_KEY); } catch (_) { /* Keep default */ }
     const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
     setTheme(saved || (prefersDark ? 'dark' : 'light'));
-    document.querySelector('.theme-button')?.addEventListener('click', () => {
+    document.getElementById('themeToggle')?.addEventListener('click', () => {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       setTheme(next);
       try { localStorage.setItem(THEME_KEY, next); } catch (_) { showToast('主题已切换，但浏览器未保存偏好'); }
@@ -303,7 +450,7 @@
 
   function initMobileMenu() {
     const button = document.querySelector('.mobile-menu');
-    const nav = document.querySelector('.main-nav');
+    const nav = document.getElementById('mainNav');
     if (!button || !nav) return;
     button.addEventListener('click', () => {
       const open = nav.classList.toggle('is-open');
@@ -321,8 +468,38 @@
     });
   }
 
+  function initScrollSpy() {
+    const progress = document.getElementById('scrollProgress');
+    const navLinks = Array.from(document.querySelectorAll('#mainNav a'));
+    const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+    function onScroll() {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      if (progress && scrollable > 0) {
+        progress.style.width = `${Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100))}%`;
+      }
+      const pos = window.scrollY + 180;
+      let current = '';
+      sections.forEach((sec) => {
+        if (sec.offsetTop <= pos) current = sec.id;
+      });
+      navLinks.forEach((link) => {
+        link.classList.toggle('is-active', link.getAttribute('href') === `#${current}`);
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
   function exportData() {
-    const payload = { exportedAt: new Date().toISOString(), ...state };
+    let weekFocus = '';
+    try { weekFocus = localStorage.getItem(WEEK_FOCUS_KEY) || ''; } catch (_) { /* ignore */ }
+    const payload = {
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      ...state,
+      weekFocus,
+    };
     const file = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(file);
@@ -331,7 +508,49 @@
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    showToast('复习记录已导出');
+    showToast('复习记录与本周重点已导出');
+  }
+
+  function importDataFromFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+        const hasValidShape = (
+          (parsed.tasks && typeof parsed.tasks === 'object')
+          || Array.isArray(parsed.readings)
+          || Array.isArray(parsed.words)
+          || typeof parsed.weekFocus === 'string'
+        );
+        if (!hasValidShape) throw new Error('shape');
+
+        state = {
+          tasks: parsed.tasks && typeof parsed.tasks === 'object' ? parsed.tasks : {},
+          history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
+          readings: Array.isArray(parsed.readings) ? parsed.readings : [],
+          words: Array.isArray(parsed.words) ? parsed.words : [],
+          dismissedStarterIds: Array.isArray(parsed.dismissedStarterIds) ? parsed.dismissedStarterIds : [],
+          recommendationsSeeded: true,
+        };
+        saveState();
+
+        if (typeof parsed.weekFocus === 'string') {
+          try { localStorage.setItem(WEEK_FOCUS_KEY, parsed.weekFocus); } catch (_) { /* ignore */ }
+          window.dispatchEvent(new CustomEvent('study-desk:week-focus-sync', { detail: parsed.weekFocus }));
+        }
+
+        revealedWordIds.clear();
+        renderTasks();
+        renderReadings();
+        renderWords();
+        showToast('备份已成功导入并恢复');
+      } catch (_) {
+        showToast('导入失败：请选择有效的自习室 JSON 备份文件');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
   }
 
   function init() {
@@ -342,6 +561,7 @@
     renderWords();
     initTheme();
     initMobileMenu();
+    initScrollSpy();
 
     document.getElementById('taskList')?.addEventListener('change', (event) => {
       const input = event.target.closest('[data-task]');
@@ -353,9 +573,33 @@
     });
     document.getElementById('readingForm')?.addEventListener('submit', addReading);
     document.getElementById('readingItems')?.addEventListener('click', handleReadingAction);
+    document.getElementById('restoreStarters')?.addEventListener('click', restoreStarterReadings);
     document.getElementById('wordForm')?.addEventListener('submit', addWord);
     document.getElementById('dueWords')?.addEventListener('click', handleWordAction);
+
+    document.querySelectorAll('[data-word-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeWordTab = tab.dataset.wordTab;
+        renderWords();
+      });
+    });
+    document.getElementById('wordSearch')?.addEventListener('input', (event) => {
+      wordSearchQuery = event.target.value;
+      renderWords();
+    });
+
     document.getElementById('exportData')?.addEventListener('click', exportData);
+    const importBtn = document.getElementById('importDataBtn');
+    const importInput = document.getElementById('importDataInput');
+    if (importBtn && importInput) {
+      importBtn.addEventListener('click', () => importInput.click());
+      importInput.addEventListener('change', () => {
+        if (importInput.files && importInput.files[0]) {
+          importDataFromFile(importInput.files[0]);
+          importInput.value = '';
+        }
+      });
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
