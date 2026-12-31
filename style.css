@@ -628,6 +628,22 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
   font-size: 12.5px;
   line-height: 1.65;
 }
+.reading-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.kw-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--moss-border);
+  background: var(--moss);
+  color: var(--forest-deep);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: help;
+}
 .reading-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .small-action {
   padding: 6px 11px;

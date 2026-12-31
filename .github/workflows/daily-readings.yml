@@ -1,0 +1,44 @@
+name: Update Daily English Readings
+
+on:
+  schedule:
+    # 每天北京时间 07:00（UTC 23:00）自动更新
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-readings
+  cancel-in-progress: false
+
+jobs:
+  update-readings:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch news and generate Kaoyan English II readings
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/update-daily-readings.mjs
+
+      - name: Commit updated readings
+        run: |
+          if git diff --quiet -- data/daily-readings.json && [ -z "$(git status --porcelain -- data/daily-readings.json)" ]; then
+            echo "No changes to data/daily-readings.json"
+            exit 0
+          fi
+          TODAY=$(TZ='Asia/Shanghai' date +%Y-%m-%d)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/daily-readings.json
+          git commit -m "chore: 更新每日考研英语二阅读 ($TODAY)"
+          git push

@@ -4,6 +4,7 @@
   const STORAGE_KEY = 'study-desk-v1';
   const WEEK_FOCUS_KEY = 'study-desk-week-focus';
   const THEME_KEY = 'study-desk-theme';
+  const DAILY_FEED_URL = './data/daily-readings.json';
   const DAY_NAMES = ['日', '一', '二', '三', '四', '五', '六'];
   const TASKS = ['reading', 'words', 'major', 'note'];
   const STARTER_READINGS = [
@@ -46,6 +47,7 @@
   let toastTimer;
   let activeWordTab = 'due';
   let wordSearchQuery = '';
+  let latestDailyFeed = null;
   const revealedWordIds = new Set();
 
   function readState() {
@@ -168,27 +170,37 @@
 
     count.textContent = `${state.readings.length} 篇`;
     if (restoreBtn) {
-      const hasDismissed = state.dismissedStarterIds.some((id) => STARTER_IDS.has(id));
-      restoreBtn.hidden = !hasDismissed;
+      const hasDismissedDaily = latestDailyFeed
+        ? latestDailyFeed.articles.some((a) => state.dismissedStarterIds.includes(a.id))
+        : false;
+      const hasDismissedStarter = !latestDailyFeed && state.dismissedStarterIds.some((id) => STARTER_IDS.has(id));
+      restoreBtn.hidden = !(hasDismissedDaily || hasDismissedStarter);
+      restoreBtn.textContent = latestDailyFeed ? '恢复今日推荐' : '恢复默认推荐';
     }
 
     if (state.readings.length === 0) {
       list.innerHTML = '<p class="empty-state">把想读的文章链接放在这里，读完后标记完成。</p>';
       return;
     }
-    list.innerHTML = state.readings.map((item) => `
+    list.innerHTML = state.readings.map((item) => {
+      const keywordsHtml = Array.isArray(item.keywords) && item.keywords.length > 0
+        ? `<div class="reading-keywords">${item.keywords.slice(0, 5).map((k) => `<span class="kw-chip" title="${escapeHtml(k.meaning)}">${escapeHtml(k.word)}</span>`).join('')}</div>`
+        : '';
+      return `
       <article class="reading-item${item.read ? ' is-read' : ''}" data-reading-id="${escapeHtml(item.id)}">
         <div class="reading-item-main">
           <strong class="reading-title">${escapeHtml(item.title)}</strong>
           <small>${escapeHtml(item.source || '自选文章')} · ${escapeHtml(item.publishedAt || item.createdAt || '')}${item.level ? ` · ${escapeHtml(item.level)}` : ''}</small>
           ${item.summary ? `<p class="reading-summary">${escapeHtml(item.summary)}</p>` : ''}
+          ${keywordsHtml}
         </div>
         <div class="reading-actions">
           ${item.passage ? '<button class="small-action is-primary" type="button" data-reading-action="open">本站阅读 ↗</button>' : `<a class="small-action" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">打开文章 ↗</a>`}
           <button class="small-action" type="button" data-reading-action="toggle">${item.read ? '改为未读' : '读完了'}</button>
           <button class="small-action" type="button" data-reading-action="delete" aria-label="删除 ${escapeHtml(item.title)}">删除</button>
         </div>
-      </article>`).join('');
+      </article>`;
+    }).join('');
   }
 
   function renderWords() {
@@ -320,7 +332,7 @@
     }
     if (button.dataset.readingAction === 'delete') {
       const removed = state.readings.splice(index, 1)[0];
-      if (removed && STARTER_IDS.has(removed.id) && !state.dismissedStarterIds.includes(removed.id)) {
+      if (removed && (STARTER_IDS.has(removed.id) || removed.isDaily) && !state.dismissedStarterIds.includes(removed.id)) {
         state.dismissedStarterIds.push(removed.id);
       }
       showToast('已从阅读清单移除');
@@ -332,10 +344,64 @@
   }
 
   function restoreStarterReadings() {
+    if (latestDailyFeed && Array.isArray(latestDailyFeed.articles) && latestDailyFeed.articles.length > 0) {
+      const feedIds = new Set(latestDailyFeed.articles.map((a) => a.id));
+      state.dismissedStarterIds = state.dismissedStarterIds.filter((id) => !feedIds.has(id));
+      applyDailyFeed(latestDailyFeed);
+      showToast('已恢复今日推荐文章');
+      return;
+    }
     state.dismissedStarterIds = [];
     seedStarterReadings();
     renderReadings();
     showToast('已恢复默认推荐文章');
+  }
+
+  function applyDailyFeed(feed) {
+    if (!feed || !Array.isArray(feed.articles) || feed.articles.length === 0) return;
+    latestDailyFeed = feed;
+    const dismissed = new Set(state.dismissedStarterIds);
+    const existingById = new Map(state.readings.map((item) => [item.id, item]));
+    const todayIds = new Set(feed.articles.map((a) => a.id));
+
+    const freshToday = feed.articles
+      .filter((item) => item && item.id && item.passage && !dismissed.has(item.id))
+      .map((item) => {
+        const prev = existingById.get(item.id);
+        return {
+          ...item,
+          isDaily: true,
+          read: prev ? Boolean(prev.read) : false,
+        };
+      });
+
+    // 保留用户手动添加的文章、以及往期已读完的归档文章；清理未读的旧推荐/旧静态样例
+    const kept = state.readings.filter((item) => {
+      if (todayIds.has(item.id)) return false;
+      if (item.isDaily || STARTER_IDS.has(item.id)) return Boolean(item.read);
+      return true;
+    });
+
+    state.readings = [...freshToday, ...kept];
+    // 清理过期的 dismissed 记录，避免数组无限增长
+    state.dismissedStarterIds = state.dismissedStarterIds.filter(
+      (id) => STARTER_IDS.has(id) || todayIds.has(id),
+    );
+    saveState();
+    renderReadings();
+  }
+
+  async function loadDailyReadings() {
+    try {
+      const res = await fetch(`${DAILY_FEED_URL}?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const feed = await res.json();
+      if (feed && Array.isArray(feed.articles) && feed.articles.length > 0) {
+        applyDailyFeed(feed);
+      }
+    } catch (_) {
+      // 离线或尚未生成 daily-readings.json 时静默使用本地数据
+    }
   }
 
   function addWord(event) {
@@ -562,6 +628,7 @@
     initTheme();
     initMobileMenu();
     initScrollSpy();
+    loadDailyReadings();
 
     document.getElementById('taskList')?.addEventListener('change', (event) => {
       const input = event.target.closest('[data-task]');
