@@ -5,7 +5,7 @@ const OUTPUT_PATH = path.resolve(process.cwd(), 'data/daily-readings.json');
 const API_KEY = (process.env.GEMINI_API_KEY || '').trim();
 const MODELS = process.env.GEMINI_MODEL
   ? [process.env.GEMINI_MODEL.trim()]
-  : ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+  : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.0-flash', 'gemini-2.5-flash'];
 
 const FEEDS = [
   {
@@ -200,41 +200,62 @@ async function callGeminiOnce(endpoint, headers, prompt) {
   return JSON.parse(rawJson.replace(/^```json\s*|\s*```$/g, '').trim());
 }
 
+async function discoverFlashModels() {
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+      headers: { 'x-goog-api-key': API_KEY },
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return (data.models || [])
+      .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map((m) => String(m.name || '').replace(/^models\//, ''))
+      .filter((name) => /flash/i.test(name) && !/embedding|tts|image|audio|live|thinking/i.test(name))
+      .sort()
+      .reverse();
+  } catch {
+    return [];
+  }
+}
+
 async function generateAdaptedArticles(candidates) {
   const prompt = buildPrompt(candidates);
   const errors = [];
+  const tried = new Set();
 
-  for (const model of MODELS) {
-    const attempts = [
-      {
-        label: `AI Studio (${model})`,
-        url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY },
-      },
-      {
-        label: `Vertex Express (${model})`,
-        url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent?key=${encodeURIComponent(API_KEY)}`,
-        headers: { 'Content-Type': 'application/json' },
-      },
-    ];
-
-    for (const attempt of attempts) {
+  async function tryModels(list) {
+    for (const model of list) {
+      if (!model || tried.has(model)) continue;
+      tried.add(model);
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+      const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY };
       try {
-        console.log(`[Gemini] Trying ${attempt.label}...`);
-        const parsed = await callGeminiOnce(attempt.url, attempt.headers, prompt);
+        console.log(`[Gemini] Trying ${model}...`);
+        const parsed = await callGeminiOnce(url, headers, prompt);
         if (Array.isArray(parsed?.articles) && parsed.articles.length > 0) {
-          console.log(`[Gemini] Succeeded via ${attempt.label}`);
+          console.log(`[Gemini] Succeeded via ${model}`);
           return { model, articles: parsed.articles };
         }
         throw new Error('Response JSON missing articles array');
       } catch (err) {
-        console.warn(`[Gemini] ${attempt.label} failed: ${err.message}`);
-        errors.push(`${attempt.label}: ${err.message}`);
+        console.warn(`[Gemini] ${model} failed: ${err.message}`);
+        errors.push(`${model}: ${err.message}`);
       }
     }
+    return null;
   }
 
-  throw new Error(`All Gemini endpoints failed:\n${errors.join('\n')}`);
+  const firstPass = await tryModels(MODELS);
+  if (firstPass) return firstPass;
+
+  const discovered = await discoverFlashModels();
+  if (discovered.length > 0) {
+    console.log(`[Gemini] Auto-discovered fallback models: ${discovered.join(', ')}`);
+    const secondPass = await tryModels(discovered);
+    if (secondPass) return secondPass;
+  }
+
+  throw new Error(`All Gemini models failed:\n${errors.join('\n')}`);
 }
 
 function wordCount(text) {
