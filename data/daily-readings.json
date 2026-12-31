@@ -1,0 +1,109 @@
+{
+  "date": "2027-01-01",
+  "updatedAt": "2026-12-31T16:57:16.591Z",
+  "model": "gemini-3.5-flash-lite",
+  "articles": [
+    {
+      "id": "daily-2027-01-01-1",
+      "title": "Washington Enacts Legislation to Restrict Chinese Automobiles Amid Security Concerns",
+      "url": "https://www.bbc.co.uk/news/articles/cr622xg3x9z9o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Technology",
+      "publishedAt": "2027-01-01",
+      "level": "考研英二 · 科技",
+      "summary": "美国通过重磅立法禁止中国汽车进入美市场，引发关于国家安全和本土就业的广泛讨论。",
+      "passage": "In a decisive legislative move that marks one of the most significant motor industry actions by Washington in decades, the United States has officially enacted legislation to ban Chinese cars from the domestic market. Lawmakers and administration officials alike have framed the restriction as a vital safeguard for national security. As modern vehicles increasingly evolve into sophisticated computers on wheels, equipped with advanced sensors and internet connectivity, concerns regarding potential data surveillance and remote interference have escalated dramatically among policymakers.\n\nBeyond immediate security apprehensions, the measure is deeply intertwined with economic protectionism and domestic job preservation. For months, labor unions and local manufacturers have lobbied aggressively, warning that an influx of affordable foreign alternatives could devastate the American automotive sector. Consequently, this legislative barrier aims to shield domestic assembly lines from intense overseas competition, ensuring that manufacturing employment remains stable within the country while local legacy automakers transition toward electrification.\n\nCritics and industry analysts, however, argue that such sweeping bans might isolate the American market from global technological advancements. China has emerged as a formidable leader in electric vehicle production, boasting robust supply chains and cutting-edge battery innovations. By shutting the door on these competitive products, American consumers may face prolonged higher costs and limited choices in the accelerating shift toward sustainable transport.\n\nUltimately, this landmark decision underscores a growing global trend where geopolitical rivalry increasingly dictates international trade policy. As technological integration deepens across borders, economic strategy and national security have become inextricably linked. Whether this defensive posture will successfully revitalize American industrial manufacturing or merely delay inevitable market evolution remains a subject of intense debate among economists and trade experts worldwide.",
+      "keywords": [
+        {
+          "word": "legislation",
+          "meaning": "法规，立法"
+        },
+        {
+          "word": "surveillance",
+          "meaning": "监视，监督"
+        },
+        {
+          "word": "intertwined",
+          "meaning": "紧密相连的，纠缠的"
+        },
+        {
+          "word": "consequently",
+          "meaning": "因此，结果"
+        },
+        {
+          "word": "inextricably",
+          "meaning": "密不可分地，逃不掉地"
+        }
+      ],
+      "isDaily": true,
+      "read": false
+    },
+    {
+      "id": "daily-2027-01-01-2",
+      "title": "Unpacking the US Ban on Chinese Cars: Technological Edge or State Subsidies?",
+      "url": "https://www.bbc.co.uk/news/articles/c6kgxrvmg0m7o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Business",
+      "publishedAt": "2027-01-01",
+      "level": "考研英二 · 商业",
+      "summary": "美方对中国汽车实施禁令背后，折射出对其先进技术与政府补贴带来的价格优势的审视。",
+      "passage": "The recent wave of trade restrictions targeting Chinese automobiles in the United States has ignited a fierce debate concerning the fundamental drivers behind China's rapid automotive rise. Industry observers frequently pose a central question: are Chinese vehicles genuinely more advanced than their American counterparts, or do extensive state subsidies artificially drive down their production costs? Answering this complex inquiry requires a nuanced examination of both technological innovation and industrial policy in the global marketplace.\n\nOn one hand, supporters of Chinese manufacturers point out that the nation has achieved remarkable leaps in battery technology, autonomous driving features, and digital cockpit integration. Through years of sustained investment, Chinese firms have cultivated a dominant supply chain that allows them to produce high-performing electric vehicles with unprecedented efficiency. These tangible engineering strides have enabled Chinese brands to capture significant market share not only domestically but also across Europe and other emerging regions.\n\nOn the other hand, Western trade officials and competitors contend that massive government backing has played a decisive role in shaping this dominance. State subsidies, low-cost land allocation, and preferential loans have historically lowered financial burdens for domestic automakers, allowing them to price their exports aggressively abroad. Critics argue that such non-market practices distort fair global competition, rendering it exceedingly difficult for unsubsidized Western rivals to compete on a level playing field.\n\nAs regulatory walls continue to rise, the future of international automotive trade hangs in the balance. The intersection of state intervention and private enterprise innovation will likely define the trajectory of the global car industry for years to come. Policymakers face the delicate task of balancing fair competition and national economic interests while acknowledging the undeniable progress of modern automotive engineering.",
+      "keywords": [
+        {
+          "word": "subsidies",
+          "meaning": "补贴，津贴"
+        },
+        {
+          "word": "nuanced",
+          "meaning": "微妙的，具有细微差别的"
+        },
+        {
+          "word": "integration",
+          "meaning": "集成，一体化"
+        },
+        {
+          "word": "contend",
+          "meaning": "主张，争辩"
+        },
+        {
+          "word": "trajectory",
+          "meaning": "轨迹，轨道"
+        }
+      ],
+      "isDaily": true,
+      "read": false
+    },
+    {
+      "id": "daily-2027-01-01-3",
+      "title": "California's Rose Parade Postponed for the First Time Due to Severe Storms",
+      "url": "https://www.bbc.co.uk/news/articles/cm2kkvd35dldo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Science",
+      "publishedAt": "2027-01-01",
+      "level": "考研英二 · 科学",
+      "summary": "加州遭遇罕见强烈风暴袭击，玫瑰游行史上首次被迫推迟，电力中断及航班延误严重。",
+      "passage": "In an unprecedented turn of events, California's iconic Rose Parade was officially postponed for the first time in its history due to a relentless and ferocious storm system. The severe weather conditions battered the region with torrential rainfall and damaging winds, catching local authorities and event organizers off guard. This historic disruption highlights the escalating vulnerability of major public traditions and infrastructure to extreme meteorological events in an era of changing climatic patterns.\n\nThe immediate aftermath of the storm wreaked havoc across the state, leaving more than 25,000 customers without electricity as powerful gusts brought down power lines and uprooted trees. Utility crews were mobilized immediately, yet repairing the widespread grid damage proved exceptionally challenging under persistent adverse conditions. Meanwhile, the transportation sector faced severe paralysis, with hundreds of flights delayed or canceled at major regional airports Thursday morning, stranding thousands of holiday travelers.\n\nEmergency management agencies issued stern warnings, urging residents to stay indoors and avoid unnecessary travel as flash flooding threatened low-lying neighborhoods. The convergence of heavy precipitation and saturated soil significantly increased the risk of mudslides, particularly in areas recently scarred by wildfires. Local municipalities redirected emergency response resources to prioritize public safety and clear blocked thoroughfares as swiftly as possible.\n\nWhile the postponement of the beloved parade represents a profound disappointment to participants and spectators worldwide, it underscores the necessity of prioritizing human safety over tradition during natural emergencies. As extreme weather phenomena become increasingly frequent, event planners and city officials must reassess their contingency frameworks. Ultimately, this disruption serves as a stark reminder of nature's unpredictable power and the imperative for resilient community preparedness.",
+      "keywords": [
+        {
+          "word": "unprecedented",
+          "meaning": "史无前例的，空前的"
+        },
+        {
+          "word": "relentless",
+          "meaning": "不间断的，持续严厉的"
+        },
+        {
+          "word": "vulnerability",
+          "meaning": "脆弱性"
+        },
+        {
+          "word": "paralysis",
+          "meaning": "瘫痪，麻痹"
+        },
+        {
+          "word": "contingency",
+          "meaning": "应急方案，意外事故"
+        }
+      ],
+      "isDaily": true,
+      "read": false
+    }
+  ]
+}
