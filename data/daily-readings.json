@@ -1,105 +1,105 @@
 {
-  "date": "2027-01-01",
-  "updatedAt": "2027-01-01T03:41:34.622Z",
+  "date": "2027-01-02",
+  "updatedAt": "2027-01-02T03:15:28.697Z",
   "model": "gemini-3.5-flash-lite",
   "articles": [
     {
-      "id": "daily-2027-01-01-1",
-      "title": "Woolworths Suffers Hefty Financial Blow from Major Cyber-Attack",
-      "url": "https://www.bbc.co.uk/news/articles/cm933gg8dwl2o?at_medium=RSS&at_campaign=rss",
+      "id": "daily-2027-01-02-1",
+      "title": "Trump Signs Legislation to Ban Chinese Cars from US Market",
+      "url": "https://www.bbc.co.uk/news/articles/cr622xg3x9z9o?at_medium=RSS&at_campaign=rss",
       "source": "BBC Technology",
-      "publishedAt": "2027-01-01",
+      "publishedAt": "2027-01-02",
       "level": "考研英二 · 科技",
-      "summary": "澳大利亚零售巨头伍尔沃斯因黑客攻击被迫关闭网站，损失高达数亿美元。",
-      "passage": "In an alarming incident that underscores the growing vulnerability of corporate digital infrastructure, Australian supermarket giant Woolworths has reported a staggering financial loss of $647 million following a sophisticated cyber-attack. The malicious breach forced the retailer to temporarily shut down its primary website earlier this month, severing its crucial online ordering capabilities and disrupting daily operations across multiple supply chains. \n\nCyber security experts note that such large-scale intrusions are becoming increasingly prevalent, posing severe threats to consumer data security and corporate revenue. When unauthorized individuals managed to breach the retailer's core internal systems, executive management was left with little choice but to isolate the network entirely to prevent further unauthorized data extraction and mitigate potential systemic damage.\n\nConsequently, the temporary shutdown triggered immediate operational bottlenecks, halting click-and-collect services and delaying home deliveries for thousands of loyal customers. The resulting loss of consumer trust, combined with hefty expenses allocated for forensic IT investigations and emergency system upgrades, ultimately accumulated into the astronomical $647 million price tag reported by corporate headquarters.\n\nLooking ahead, this costly disruption serves as a stark reminder for international enterprises to continuously reinforce their digital defenses. As cyber threats evolve in complexity, robust risk management and proactive vulnerability assessments are no longer optional, but vital components for ensuring business survival in a hyper-connected global economy.",
+      "summary": "美国签署了一项旨在将中国汽车排除在外的重大法案，引发了关于国家安全与贸易保护的广泛讨论。",
+      "passage": "In a decisive move reshaping the global automotive landscape, Washington has enacted one of the most substantial motor industry measures in decades. Specifically, the newly signed legislation effectively bans Chinese automobiles from entering the United States market. This drastic policy shift underscores escalating anxieties regarding national security and the protection of domestic manufacturing jobs.\n\nProponents of the legislation argue that modern vehicles are essentially computers on wheels, equipped with advanced sensors, cameras, and connectivity features that could pose severe risks. Consequently, policymakers maintain that restricting foreign hardware and software is essential to safeguarding critical infrastructure against potential espionage or data interception. Furthermore, labor unions and local manufacturers have long advocated for protective barriers to shield the American automotive sector from subsidized foreign competition.\n\nNevertheless, critics and industry analysts caution that such protectionist measures may produce unintended economic consequences. Restricting market access could diminish consumer choice, inflate vehicle prices, and disrupt deeply integrated global supply chains. Meanwhile, international trade partners have expressed profound concern over the escalating trend toward market fragmentation.\n\nUltimately, this legislative milestone marks a turning point in international trade relations, where technological dominance and geopolitical rivalry increasingly dictate economic policy. As the automotive industry navigates this turbulent era, the balance between national defense and open market dynamics remains fiercely contested.",
       "keywords": [
         {
-          "word": "vulnerability",
-          "meaning": "脆弱性，易受攻击的状态"
+          "word": "legislation",
+          "meaning": "法律，法规"
         },
         {
-          "word": "sophisticated",
-          "meaning": "复杂的，高级的"
+          "word": "safeguarding",
+          "meaning": "维护，保护"
         },
         {
-          "word": "unauthorized",
-          "meaning": "未经授权的"
+          "word": "consequences",
+          "meaning": "后果，影响"
         },
         {
-          "word": "consequently",
-          "meaning": "因此，结果"
+          "word": "fragmentation",
+          "meaning": "分裂，碎片化"
         },
         {
-          "word": "proactive",
-          "meaning": "积极主动的，前瞻性的"
+          "word": "geopolitical",
+          "meaning": "地缘政治的"
         }
       ],
       "isDaily": true,
       "read": false
     },
     {
-      "id": "daily-2027-01-01-2",
-      "title": "Trump Escalates Trade Tensions by Raising Auto Tariffs on Canada",
-      "url": "https://www.bbc.co.uk/news/articles/cxr556j571y1o?at_medium=RSS&at_campaign=rss",
+      "id": "daily-2027-01-02-2",
+      "title": "Energy Bills Rise for Millions as Price Cap Jumps by 26%",
+      "url": "https://www.bbc.co.uk/news/articles/cmlyy8yv9z7yo?at_medium=RSS&at_campaign=rss",
       "source": "BBC Business",
-      "publishedAt": "2027-01-01",
+      "publishedAt": "2027-01-02",
       "level": "考研英二 · 商业",
-      "summary": "特朗普提高对加拿大汽车关税引发贸易战升级，专家担忧其将严重冲击北美汽车供应链。",
-      "passage": "Trade tensions across North America have escalated significantly as former US President Donald Trump announced a controversial decision to raise automotive tariffs on Canada. This aggressive trade maneuver has immediately sent shockwaves through international markets, reigniting fears of a broader protectionist trade war that could dismantle decades of integrated manufacturing agreements between neighboring nations.\n\nIndustry analysts and economic experts have expressed deep concern over the new levies, warning that they threaten to severely disrupt the North American automotive sector. As the second-largest automotive market in the world, trailing only China, this highly interconnected ecosystem relies heavily on seamless cross-border movement of vehicle parts and completed models. Imposing sudden financial barriers directly undermines this operational synergy.\n\nHistorically, automotive manufacturers operating within the United States, Canada, and Mexico have shared a deeply cooperative supply chain, where a single vehicle component might cross international borders multiple times before final assembly. The newly imposed tariffs threaten to dismantle this cost-effective model, forcing automakers to absorb inflated expenses or pass the heavy financial burden directly onto everyday consumers through higher vehicle prices.\n\nIn contrast to proponents who argue that such tariffs protect domestic industries and secure local manufacturing jobs, critics maintain that modern global commerce is too interdependent to thrive on isolationist policies. Ultimately, unless diplomats and trade negotiators can reach a viable compromise, this escalating tariff dispute risks inflicting long-term structural damage on the entire North American industrial landscape.",
+      "summary": "随着气温转冷，数百万家庭的能源账单因价格上限大幅上调而增加，政府则推出了相应的补贴措施。",
+      "passage": "Millions of households are facing mounting financial pressure as energy bills surge following a dramatic 26% jump in the regulatory price cap. This substantial increase in gas and electricity costs coincides uncomfortably with the arrival of colder weather, forcing families to reconsider their domestic heating consumption. For many vulnerable citizens, managing household budgets during the winter months has become an urgent challenge.\n\nRegulators defend the price cap adjustment by pointing to volatile global energy markets and the persistent costs of securing reliable fuel supplies. However, consumer advocacy groups argue that the timing of this price hike places an intolerable burden on working-class households. In response to widespread public concern, authorities have announced targeted relief efforts, confirming that approximately 20 million homes will receive a financial payment of £100 to help mitigate the immediate shock.\n\nDespite this governmental intervention, economists emphasize that short-term subsidies offer only temporary relief rather than a permanent solution to structural energy poverty. The ongoing crisis highlights the urgent necessity for long-term investments in renewable energy sources and home insulation efficiency. Without such structural transformations, households will remain perpetually vulnerable to international market fluctuations.\n\nUltimately, this winter serves as a stark reminder of the delicate balance between market pricing mechanisms and social welfare. As energy expenses continue to strain household finances, policymakers must navigate the complex interplay between economic realism and public support.",
       "keywords": [
         {
-          "word": "escalate",
-          "meaning": "逐步升级，加剧"
+          "word": "regulatory",
+          "meaning": "监管的"
         },
         {
-          "word": "protectionist",
-          "meaning": "贸易保护主义的"
+          "word": "coincides",
+          "meaning": "同时发生"
         },
         {
-          "word": "interconnected",
-          "meaning": "相互连接的，紧密相连的"
+          "word": "mitigate",
+          "meaning": "减轻，缓和"
         },
         {
-          "word": "synergy",
-          "meaning": "协同效应，配合"
+          "word": "intervention",
+          "meaning": "干预，介入"
         },
         {
-          "word": "interdependent",
-          "meaning": "相互依存的"
+          "word": "fluctuations",
+          "meaning": "波动，起伏"
         }
       ],
       "isDaily": true,
       "read": false
     },
     {
-      "id": "daily-2027-01-01-3",
-      "title": "Rare Tornado Strikes Los Angeles Amid Severe California Storms",
-      "url": "https://www.bbc.co.uk/news/articles/cw622g1xkmn2o?at_medium=RSS&at_campaign=rss",
+      "id": "daily-2027-01-02-3",
+      "title": "Another Solar Eclipse? Five Celestial Highlights in 2027",
+      "url": "https://www.bbc.co.uk/weather/articles/cj7520xvewpwo?at_medium=RSS&at_campaign=rss",
       "source": "BBC Science",
-      "publishedAt": "2027-01-01",
+      "publishedAt": "2027-01-02",
       "level": "考研英二 · 科学",
-      "summary": "罕见龙卷风袭击洛杉矶，强风暴彻底打乱了加州的新年庆祝活动，引发广泛担忧。",
-      "passage": "Southern California experienced a dramatic and turbulent start to the New Year as a powerful winter storm system swept across the region, culminating in a rare tornado that struck the Los Angeles area. The unexpected meteorological event upended festive New Year celebrations, leaving residents grappling with structural damages, uprooted trees, and sudden power outages while local authorities scrambled to coordinate emergency response efforts.\n\nMeteorologists explain that this severe weather phenomenon was driven by an atmospheric river drawing moisture from the Pacific, bringing persistent torrential downpours and fierce gales. Consequently, communities throughout the region have been placed on high alert, bracing themselves for continuous excessive rainfall, high winds, and the escalating threat of dangerous urban flooding and mudslides in recently burned hillsides.\n\nEmergency management agencies have strongly advised citizens to avoid unnecessary travel and stay tuned to official weather advisories as unpredictable conditions persist. While California frequently deals with seasonal winter rain, the convergence of high-velocity winds and tornadic activity highlights the increasing volatility of local weather patterns, prompting renewed discussions regarding regional climate resilience and infrastructure preparedness.\n\nUltimately, this disruptive start to the year serves as a vivid illustration of nature's formidable power. As extreme weather events become more frequent due to shifting global climatic conditions, municipal governments face mounting pressure to modernize drainage systems and enhance public safety measures to protect vulnerable urban populations.",
+      "summary": "2027年将迎来日食、流星雨和罕见的满月等五大天文奇观，为太空爱好者提供了绝佳的观测机会。",
+      "passage": "While astronomers and stargazers continuously monitor the cosmos, the year 2027 promises an extraordinary array of celestial phenomena that will captivate observers worldwide. Among the most anticipated highlights are a remarkable solar eclipse, dazzling summer shooting stars, and an unusually low full Moon. These astronomical events not only offer breathtaking visual spectacles but also present valuable opportunities for scientific research.\n\nSolar eclipses have historically commanded immense public attention, allowing researchers to study the solar corona under optimal conditions. The upcoming eclipse in 2027 is expected to draw travelers and scientists to prime viewing locations across the globe. Meanwhile, the annual summer meteor showers will illuminate dark skies, offering amateur astronomers a chance to witness nature's fireworks without specialized equipment.\n\nBeyond individual spectacles, these recurring cosmic events foster a broader public appreciation for science and astronomy. Educational institutions frequently utilize such milestones to engage students in planetary motion, gravitational physics, and space exploration. Consequently, public interest in astronomy often surges during years featuring prominent celestial alignments.\n\nIn conclusion, looking forward to the astronomical calendar of 2027 reminds humanity of our place within a vast and orderly universe. These scheduled highlights encourage us to pause, gaze upward, and reconnect with the enduring mysteries of the night sky.",
       "keywords": [
         {
-          "word": "turbulent",
-          "meaning": "动荡的，狂暴的"
+          "word": "celestial",
+          "meaning": "天体的，天空的"
         },
         {
-          "word": "meteorological",
-          "meaning": "气象的"
+          "word": "phenomena",
+          "meaning": "现象"
         },
         {
-          "word": "torrential",
-          "meaning": "倾泻的，急流的"
+          "word": "spectacles",
+          "meaning": "壮观景象，奇观"
         },
         {
-          "word": "convergence",
-          "meaning": "汇聚，集中"
+          "word": "alignments",
+          "meaning": "排列，对齐"
         },
         {
-          "word": "volatility",
-          "meaning": "反复无常，不稳定性"
+          "word": "enduring",
+          "meaning": "持久的，不朽的"
         }
       ],
       "isDaily": true,
